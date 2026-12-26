@@ -31,18 +31,50 @@ def pulisci(s):
     """Toglie i valori isolati e assurdi: un giorno lontano oltre il 15% da entrambi i vicini, che tra loro concordano."""
     s = s[s > 0]
     p, d = s.shift(1), s.shift(-1)
+    if len(s) < 3:
+        return s
     return s[~(((s / p - 1).abs() > .15) & ((s / d - 1).abs() > .15) & ((p / d - 1).abs() < .05))]
 
 
+def feriali(s):
+    """Senza sabati e domeniche. Nel fine settimana Yahoo mette li' il valore attuale: diventa quello di venerdi'."""
+    if s.index[-1].dayofweek >= 5:
+        g = s.index[-1] - pd.Timedelta(days=s.index[-1].dayofweek - 4)
+        s = pd.concat([s[s.index < g], pd.Series([s.iloc[-1]], index=[g])])
+    return s[s.index.dayofweek < 5]
+
+
+def irregolare(s):
+    """Vero se lo storico non e' affidabile: per molte monete poco scambiate le chiusure di Yahoo ballano di qualche punto
+    percentuale da un giorno all'altro, oppure stanno tutte un po' sotto al valore attuale."""
+    if len(s) < 12:
+        return False
+    p = s.iloc[-121:-1]
+    balla = ((p / p.rolling(11, center=True, min_periods=4).median() - 1).abs() > .012).mean()
+    return balla > .06 or .02 < abs(s.iloc[-1] / s.iloc[-11:-1].median() - 1) < .06
+
+
+def liscia(s):
+    """Lo storico irregolare diventa una mediana mobile, raccordata al valore attuale se la distanza e' quella tipica di questi difetti."""
+    m = s.iloc[:-1].rolling(11, center=True, min_periods=4).median().bfill().ffill()
+    salto = s.iloc[-1] / s.iloc[-11:-1].median()
+    if abs(salto - 1) < .06:
+        m = m * salto
+    return pd.concat([m, s.iloc[-1:]])
+
+
 def tabella(df):
-    """Da yf.download a {codice: quante unita' vale un dollaro, giorno per giorno}, senza sabati e domeniche."""
+    """Da yf.download a {codice: quante unita' vale un dollaro, giorno per giorno}."""
     c = df["Close"]
-    c = c[c.index.dayofweek < 5]
     out = {}
     for k in CODICI:
         if k + "=X" in c:
-            s = pulisci(c[k + "=X"].dropna())
-            if len(s) >= 2:
+            s = c[k + "=X"].dropna()
+            if len(s):
+                s = pulisci(feriali(s))
+                if k not in PRIME and irregolare(s):
+                    s = liscia(s)
+                    s.attrs["incerta"] = True
                 out[k] = s
     fine = max((s.index[-1] for s in out.values()), default=None)
     out = {k: s for k, s in out.items() if (fine - s.index[-1]).days <= VECCHIO}
@@ -58,7 +90,7 @@ def tabella(df):
 
 
 def contro(tab, base):
-    """Quanto vale 1 unita' di `base` nelle altre monete: [{s, nome, cod, d, c}]. Nessun punto inventato nei giorni senza dati."""
+    """Quanto vale 1 unita' di `base` nelle altre monete: [{s, nome, cod, d, c}]. Le monete di cui Yahoo da' solo il valore attuale hanno un punto solo."""
     b = tab[base]
     out = []
     for k in CODICI:
@@ -68,7 +100,9 @@ def contro(tab, base):
         if k == "USD" or tab[k].attrs.get("fissa") == "USD":
             s = s.reindex(b.index).ffill().bfill()
         r = (s / b.reindex(b.index.union(s.index)).ffill(limit=5).reindex(s.index)).dropna()
-        if len(r) >= 2:
-            fissa = tab[k].attrs.get("fissa")
-            out.append({**({"fissa": fissa} if fissa else {}), "s": "FX:" + k, "nome": "moneta:" + k, "cod": k, "d": [str(x)[:10] for x in r.index], "c": [float(f"{x:.6g}") for x in r]})
+        if len(r):
+            a = {x: v for x, v in tab[k].attrs.items() if x in ("fissa", "incerta")}
+            if tab[base].attrs.get("incerta"):
+                a["incerta"] = True
+            out.append({**a, "s": "FX:" + k, "nome": "moneta:" + k, "cod": k, "d": [str(x)[:10] for x in r.index], "c": [float(f"{x:.6g}") for x in r]})
     return out

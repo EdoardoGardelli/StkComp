@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 dati="$HOME/Library/Application Support/StkComp"; app=/Applications/StkComp.app; u=http://127.0.0.1:8766
 aspetta() { for i in $(seq 90); do curl -fs -m 2 $u/api/ping >/tmp/ping && return 0; sleep 2; done; cat "$dati/registro.txt" || true; echo "StkComp non si avvia"; exit 1; }
 chiudi() { pkill -f "$app/Contents/MacOS/StkComp" || true; sleep 3; }
+trap 'c=$?; if [ $c != 0 ]; then echo "--- registro"; tail -60 "$dati/registro.txt"; fi; exit $c' EXIT
 v=$(mktemp -d); hdiutil attach -nobrowse -readonly -mountpoint "$v" "fuori/$DMG" >/dev/null; ditto "$v/StkComp.app" "$app"; hdiutil detach "$v" >/dev/null
 file "$app/Contents/MacOS/StkComp"; du -sh "$app"
 open "$app"; aspetta
@@ -36,7 +37,7 @@ b = io.BytesIO(); im.save(b, "PNG")
 try:
     print("foto:", json.dumps(json.load(r.urlopen(r.Request(U + "foto", b.getvalue(), {"X-StkComp": "1"}), timeout=180)))[:400])
 except r.HTTPError as e:
-    t = e.read().decode(); print("foto:", t[:300]); assert "non è installata" not in t
+    t = e.read().decode(); print("foto:", t[:300]); assert "non funziona" not in t
 P
 sleep 6; screencapture -x fuori/schermata.png || echo "niente schermata"
 osascript -e 'tell application "System Events" to get {name, size} of windows of process "StkComp"' 2>&1 | head -2 || true

@@ -55,7 +55,7 @@ def leggi(dati):
                 _motore = RapidOCR()
     except Exception as e:
         print("Lettore foto:", type(e).__name__, e)
-        raise FotoErrore("La lettura delle foto non è installata. Rilancia \"Installa StkComp.bat\".")
+        raise FotoErrore("La lettura delle foto non funziona su questo computer.")
     try:
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(dati), formats=FORMATI))
         if im.mode in ("RGBA", "LA", "P"):
