@@ -1,0 +1,104 @@
+COMPONENTI DI TERZI
+
+StkComp e' distribuito con licenza GNU GPL v3 (LICENSE.txt). I componenti qui sotto sono di altri autori e
+mantengono la propria licenza.
+
+INCLUSO NELL'APP
+- bergamot-translator 0.4.9 (cartella trad), licenza MPL-2.0
+  https://github.com/browsermt/bergamot-translator
+  In translator.js e' cambiato solo il percorso del file translator-worker.js.
+
+SCARICATI SU RICHIESTA
+- Modelli di traduzione di Mozilla (Firefox Translations), licenza MPL-2.0
+  https://github.com/mozilla/firefox-translations-models
+
+INCLUSI IN StkComp-Setup.exe
+- Python, licenza PSF-2.0 (testo in python\LICENSE.txt)
+  https://www.python.org
+- Librerie di Microsoft Visual C++ (msvcp140.dll e simili), ridistribuibili secondo la licenza di Visual Studio
+- Programma di installazione creato con Inno Setup
+  https://jrsoftware.org/isinfo.php
+
+LIBRERIE PYTHON (da PyPI)
+- beautifulsoup4 4.15.0, MIT License
+  https://www.crummy.com/software/BeautifulSoup/bs4/
+- bottle 0.13.5, MIT License
+  https://github.com/bottlepy/bottle
+- certifi 2026.11.20, Mozilla Public License 2.0 (MPL 2.0)
+  https://github.com/certifi/python-certifi
+- cffi 2.1.1, MIT-0
+  https://github.com/python-cffi/cffi
+- charset-normalizer 3.5.3, MIT
+  https://pypi.org/project/charset-normalizer/
+- clr-loader 0.3.1, MIT
+  https://github.com/pythonnet/clr-loader
+- colorama 0.4.6, BSD License
+  https://github.com/tartley/colorama
+- colorlog 6.12.0, MIT License
+  https://github.com/borntyping/python-colorlog
+- curl-cffi 0.17.1, MIT
+  https://github.com/lexiforest/curl_cffi
+- flatbuffers 26.12.11, Apache 2.0
+  https://github.com/google/flatbuffers
+- idna 3.22, BSD-3-Clause
+  https://github.com/kjd/idna
+- lxml 6.2.1, BSD-3-Clause
+  https://github.com/lxml/lxml
+- numpy 2.5.5, BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+  https://numpy.org
+- omegaconf 2.4.0, BSD License
+  https://github.com/hydra-ecosystem/omegaconf
+- onnxruntime 1.32.0, MIT License
+  https://onnxruntime.ai
+- opencv-python-headless 5.1.0.95, Apache Software License
+  https://github.com/opencv/opencv-python
+- packaging 26.4, Apache-2.0 OR BSD-2-Clause
+  https://github.com/pypa/packaging
+- pandas 3.1.2, BSD-3-Clause
+  https://pandas.pydata.org
+- peewee 4.5.4, MIT
+  https://github.com/coleifer/peewee
+- pillow 13.0.0, MIT-CMU
+  https://python-pillow.org
+- pillow-heif 1.9.0, BSD-3-Clause
+  https://github.com/bigcat88/pillow_heif
+- platformdirs 4.16.0, MIT
+  https://github.com/tox-dev/platformdirs
+- protobuf 7.37.1, BSD-3-Clause
+  https://developers.google.com/protocol-buffers/
+- pyclipper 1.4.0, MIT License
+  https://github.com/fonttools/pyclipper
+- pycparser 3.12, BSD-3-Clause
+  https://github.com/eliben/pycparser
+- python-dateutil 4.0.0, BSD-3-Clause
+  https://github.com/dateutil/dateutil
+- pythonnet 3.2.1, MIT
+  https://pythonnet.github.io/
+- pytz 2026.6, MIT License
+  https://github.com/stub42/pytz.git
+- pywebview 6.2.1, BSD License
+  https://pywebview.flowrl.com/
+- pyyaml 6.0.5, MIT License
+  https://github.com/yaml/pyyaml
+- rapidocr 3.10.1, Apache-2.0
+  https://pypi.org/project/rapidocr/
+- requests 2.34.2, Apache Software License
+  https://github.com/psf/requests
+- shapely 2.2.0, BSD-3-Clause
+  https://github.com/shapely/shapely
+- six 1.17.0, MIT License
+  https://github.com/benjaminp/six
+- soupsieve 4.1.6, MIT
+  https://github.com/facelessuser/soupsieve
+- tqdm 4.70.2, MPL-2.0 AND MIT
+  https://tqdm.github.io
+- typing-extensions 4.16.0, PSF-2.0
+  https://github.com/python/typing_extensions
+- tzdata 2026.6, Apache-2.0
+  https://github.com/python/tzdata
+- urllib3 2.8.1, MIT
+  https://pypi.org/project/urllib3/
+- websockets 17.4, BSD-3-Clause
+  https://github.com/python-websockets/websockets
+- yfinance 1.9.0, Apache Software License
+  https://github.com/ranaroussi/yfinance

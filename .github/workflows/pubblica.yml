@@ -1,0 +1,91 @@
+# Costruisce StkComp-Setup.exe, lo prova su Windows e lo pubblica.
+# Si avvia a mano da Actions > Pubblica StkComp > Run workflow. Senza la spunta "pubblica" costruisce e prova soltanto.
+# Parte anche quando si crea un'etichetta come v7.0.
+name: Pubblica StkComp
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      pubblica:
+        description: "Pubblica la versione se tutte le prove passano"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  costruisci:
+    runs-on: windows-2025
+    outputs:
+      versione: ${{ steps.v.outputs.versione }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        id: py
+        with:
+          python-version: "3.13"
+          architecture: x64
+      - name: Controlla che etichetta e versione coincidano
+        id: v
+        run: |
+          $v = python -c "import sys; sys.path.insert(0, 'app'); import versione; print(versione.VERSIONE)"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw "Etichetta $env:GITHUB_REF_NAME, ma app/versione.py dice $v" }
+          "VERSIONE=$v" >> $env:GITHUB_ENV
+          "versione=$v" >> $env:GITHUB_OUTPUT
+      - name: Prepara la cartella del programma
+        env:
+          ORIGINE: ${{ steps.py.outputs.python-path }}
+        run: |
+          $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+          Copy-Item app build -Recurse
+          (Get-Content build\versione.py -Raw) -replace '(?m)^REPO = ""', "REPO = `"$env:GITHUB_REPOSITORY`"" | Set-Content build\versione.py -Encoding utf8NoBOM -NoNewline
+          Copy-Item (Split-Path $env:ORIGINE) build\python -Recurse
+          foreach ($x in 'Doc','include','libs','Tools','Scripts','tcl','Lib\test','Lib\idlelib','Lib\ensurepip','Lib\tkinter','Lib\site-packages') { Remove-Item "build\python\$x" -Recurse -Force -ErrorAction SilentlyContinue }
+          # Solo versioni fisse, solo pacchetti gia' pronti, solo se l'impronta SHA-256 coincide.
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: --target build\python\Lib\site-packages -r app\requisiti.txt
+          # Servono a onnxruntime e su molti PC mancano.
+          foreach ($x in 'msvcp140.dll','msvcp140_1.dll','vcruntime140.dll','vcruntime140_1.dll') { Copy-Item "$env:SystemRoot\System32\$x" build\python\ -Force }
+          Get-ChildItem build -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+          (Get-AuthenticodeSignature build\python\pythonw.exe) | Format-List Status, SignerCertificate
+          Get-Content build\versione.py
+      - name: Crea il programma di installazione
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc /Qp "/DVersione=$env:VERSIONE" "/DSorgente=$PWD\build" /Ofuori distribuzione\StkComp.iss
+          if ($LASTEXITCODE) { throw 'Inno Setup non riuscito' }
+          Get-Item fuori\StkComp-Setup.exe | Format-List Name, Length
+          Get-FileHash fuori\StkComp-Setup.exe
+      - name: Prova installazione, avvio, aggiornamento e rimozione
+        run: distribuzione\prova.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: StkComp-Setup
+          path: fuori/StkComp-Setup.exe
+          if-no-files-found: error
+
+  pubblica:
+    if: github.ref_type == 'tag' || (inputs.pubblica && github.ref == 'refs/heads/main')
+    needs: costruisci
+    runs-on: ubuntu-24.04
+    env:
+      VERSIONE: ${{ needs.costruisci.outputs.versione }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: StkComp-Setup
+      - name: Pubblica la versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSIONE" StkComp-Setup.exe --target "$GITHUB_SHA" --title "StkComp $VERSIONE" --notes-file NOVITA.md

@@ -1,0 +1,4 @@
+- Avvisi via mail quando esce una versione nuova
+- Pulsante per aggiornare StkComp direttamente dall'app
+- Finestra di benvenuto con descrizione e licenza
+- 150 temi di ricerca, divisi per categoria
