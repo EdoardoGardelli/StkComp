@@ -13,6 +13,8 @@ import threading
 
 import requests
 
+from casa import CASA
+
 BASE = "https://media.githubusercontent.com/media/mozilla/firefox-translations-models/e7957fc/models/base-memory/en{l}/{f}"
 FILE = {
     "it": {
@@ -53,7 +55,7 @@ _stato, _lock = {}, threading.Lock()
 
 
 def cartella():
-    return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp", "traduttore")
+    return os.path.join(CASA, "traduttore")
 
 
 def percorso(lingua, parte):

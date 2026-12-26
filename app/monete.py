@@ -1,0 +1,61 @@
+# StkComp. Copyright (C) 2026 Edoardo Gardelli
+# SPDX-License-Identifier: GPL-3.0-only
+"""Tutte le monete rispetto a una moneta di base. Da Yahoo si scaricano i cambi con il dollaro, gli altri si calcolano."""
+import pandas as pd
+
+# Codici ISO 4217, prima le monete piu' scambiate. I nomi, nella lingua scelta, li scrive la pagina.
+PRIME = "EUR USD GBP JPY CHF CNY CAD AUD NZD SEK NOK DKK".split()
+CODICI = PRIME + """
+ISK PLN CZK HUF RON RSD MKD ALL BAM MDL UAH BYN RUB TRY GEL AMD AZN KZT UZS KGS TJS TMT ILS JOD LBP SYP IQD IRR KWD BHD QAR SAR AED OMR YER
+EGP LYD TND DZD MAD MRU SDG SSP ETB ERN DJF SOS KES UGX TZS RWF BIF CDF AOA ZMW MWK MZN ZWG ZAR NAD BWP LSL SZL MGA MUR SCR KMF XOF XAF CVE
+GMD GNF SLE LRD GHS NGN STN INR PKR BDT LKR NPR BTN MVR AFN MMK THB LAK KHR VND IDR MYR SGD BND PHP TWD HKD MOP KRW KPW MNT PGK FJD SBD VUV
+WST TOP XPF CNH MXN GTQ BZD HNL NIO CRC PAB CUP DOP HTG JMD TTD BBD BSD BMD KYD XCD AWG XCG COP VES GYD SRD PEN BOB PYG UYU ARS CLP BRL FKP
+GIP SHP""".split()
+SIMBOLI = [c + "=X" for c in CODICI if c != "USD"]
+VECCHIO = 12  # giorni senza dati dopo i quali un cambio non si mostra piu'
+
+
+def voci():
+    """Per il catalogo: simbolo interno, nome (lo completa la pagina), parole per la ricerca."""
+    return [("FX:" + c, "moneta:" + c, c.lower() + " valuta moneta cambio") for c in CODICI]
+
+
+def pulisci(s):
+    """Toglie i valori isolati e assurdi: un giorno lontano oltre il 15% da entrambi i vicini, che tra loro concordano."""
+    s = s[s > 0]
+    p, d = s.shift(1), s.shift(-1)
+    return s[~(((s / p - 1).abs() > .15) & ((s / d - 1).abs() > .15) & ((p / d - 1).abs() < .05))]
+
+
+def tabella(df):
+    """Da yf.download a {codice: quante unita' vale un dollaro, giorno per giorno}, senza sabati e domeniche."""
+    c = df["Close"]
+    c = c[c.index.dayofweek < 5]
+    out = {}
+    for k in CODICI:
+        if k + "=X" in c:
+            s = pulisci(c[k + "=X"].dropna())
+            if len(s) >= 2:
+                out[k] = s
+    fine = max((s.index[-1] for s in out.values()), default=None)
+    out = {k: s for k, s in out.items() if (fine - s.index[-1]).days <= VECCHIO}
+    if out:
+        giorni = sorted(set().union(*(s.index for s in out.values())))
+        out["USD"] = pd.Series(1.0, index=pd.DatetimeIndex(giorni))
+    return out
+
+
+def contro(tab, base):
+    """Quanto vale 1 unita' di `base` nelle altre monete: [{s, nome, cod, d, c}]. Nessun punto inventato nei giorni senza dati."""
+    b = tab[base]
+    out = []
+    for k in CODICI:
+        if k == base or k not in tab:
+            continue
+        s = tab[k]
+        if k == "USD":
+            s = s.reindex(b.index).ffill().bfill()
+        r = (s / b.reindex(b.index.union(s.index)).ffill(limit=5).reindex(s.index)).dropna()
+        if len(r) >= 2:
+            out.append({"s": "FX:" + k, "nome": "moneta:" + k, "cod": k, "d": [str(x)[:10] for x in r.index], "c": [float(f"{x:.6g}") for x in r]})
+    return out

@@ -19,6 +19,15 @@ INCLUSI IN StkComp-Setup.exe
 - Programma di installazione creato con Inno Setup
   https://jrsoftware.org/isinfo.php
 
+INCLUSI NELLA VERSIONE PER MAC
+- Python, licenza PSF-2.0
+  https://www.python.org
+- Avvio di PyInstaller, GPL-2.0 con eccezione che permette di distribuire l'app con qualsiasi licenza
+  https://pyinstaller.org
+- PyObjC 13.1, MIT License
+  https://github.com/ronaldoussoren/pyobjc
+- opencv-python-headless 5.0.0.93 e, sui Mac Intel, onnxruntime 1.23.2 al posto delle versioni qui sotto
+
 LIBRERIE PYTHON (da PyPI)
 - beautifulsoup4 4.15.0, MIT License
   https://www.crummy.com/software/BeautifulSoup/bs4/

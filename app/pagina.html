@@ -134,7 +134,7 @@ a{color:var(--acc)}
 #mq{padding:20px 22px 48px 38px;display:flex;flex-direction:column;gap:22px;min-width:0}
 #mq div>h2{margin-bottom:10px} .mg{border:0;border-top:1px solid var(--griglia);margin:0;padding:12px 0 0} .mg summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;padding:2px 0} .mg summary::before{content:"›";font-size:20px;line-height:1;color:var(--t2);transition:transform .15s} .mg[open] summary::before{transform:rotate(90deg)} .mg[open] summary{margin-bottom:10px} .mg summary::-webkit-details-marker{display:none}
 .str{cursor:default} .str>div:first-child{flex:1} .str button{font-size:13px} .nq{background:var(--velo);border-radius:9px;padding:10px 12px;margin:8px 0;line-height:1.5} .nq .pill{margin-left:6px}
-.quot{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.mbase{gap:8px;margin:10px 0 6px} .mbase+p{margin:0 0 10px} #mbase{padding:6px 8px;border:1px solid var(--griglia);border-radius:8px;background:var(--sup,transparent);max-width:100%} .quot{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
 .qm{display:grid;grid-template-columns:1fr auto;gap:1px 8px;text-align:left;padding:10px 12px;border-radius:9px;min-width:0} .qm:hover{border-color:var(--acc)} .qm[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .qm .n{grid-column:1/-1;font-size:13px;color:var(--t2);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .qm b{font-weight:600;font-variant-numeric:tabular-nums} .qm .v{font-size:13px;font-variant-numeric:tabular-nums;align-self:center} .qm svg{grid-column:1/-1;height:30px;margin-top:5px}
 #giorno .res{cursor:default}
@@ -262,10 +262,27 @@ async function aggiungi(x){
   const occ=new Set(titoli.map(t=>t.posto));let posto=1;while(occ.has(posto))posto++;
   const t={s:x.s,nome:x.nome||x.s,posto};titoli.push(t);salva();avviso("");chips();await carica(t)}
 async function carica(t){t.err=null;t.dati=t.dati||null;chips();
-  try{const d=await api("/api/titolo?s="+encodeURIComponent(t.s));t.dati=d;t.nome=d.nome}catch(e){t.err=e.message}
+  try{const d=await api("/api/titolo?s="+encodeURIComponent(t.s));t.dati=d;t.nome=d.nome;agg1=Date.now()}catch(e){t.err=e.message}
   if(!titoli.includes(t))return;salva();disegna()}
 function togli(s){nascosti.delete(s);titoli=titoli.filter(t=>t.s!=s);avviso("");salva();disegna()}
 function avviso(m){const p=$("#invito");p.textContent=m||(titoli.length?"":L("Trascina qui un titolo dalla ricerca, oppure premi +."));p.className=m?"err pic":"tenue pic";p.hidden=!p.textContent}
+
+/* ---------- aggiornamento da solo, mentre il confronto e' visibile ---------- */
+/* Solo gli ultimi prezzi: bilanci e anagrafica non cambiano durante la seduta. Falso se la serie non si raccorda (per esempio dopo un frazionamento). */
+function unisci(D,r){const i=Math.max(0,D.d.length-6),k=r.d.indexOf(D.d[i]);if(k<0||Math.abs(r.c[k]/D.c[i]-1)>.02)return false;
+  D.d=[...D.d.slice(0,i),...r.d.slice(k)];D.c=[...D.c.slice(0,i),...r.c.slice(k)];return true}
+let inGiro=false,provato=0;
+async function rinfresca(){if(inGiro||pagina!=0||document.hidden||!ok().length)return;
+  const t=$("#gper .tip");if(t&&!t.hidden&&Date.now()-mosso<20000)return; // si sta leggendo un valore sul grafico
+  const breve=periodo=="1g"||periodo=="5g",tutto=Date.now()-Math.max(agg1,provato)>290000;
+  if(!tutto&&!(breve&&ok().some(t=>!nascosti.has(t.s)&&Date.now()-(intra[periodo+t.s]?.q||0)>125000)))return;
+  inGiro=true;try{let fatti=0;
+    if(tutto){provato=Date.now();await Promise.all(ok().map(async t=>{try{const r=await api("/api/strumento?s="+encodeURIComponent(t.s));if(!titoli.includes(t))return;
+        if(unisci(t.dati,r))fatti++;else await carica(t)}catch{}}));
+      if(fatti){agg1=Date.now();chips();if(scelte.includes("rendimenti"))rendimenti()}}
+    if(ok().length)await andamento(true)}finally{inGiro=false}}
+setInterval(rinfresca,20000);document.addEventListener("visibilitychange",rinfresca);addEventListener("pagina",rinfresca);
+document.addEventListener("pointermove",()=>mosso=Date.now(),{passive:true});
 
 /* ---------- rendimenti ---------- */
 function inizio(p,ult){const d=new Date(ult+"T12:00");
@@ -298,15 +315,15 @@ const tabs=(id,l,sel)=>{$(id).innerHTML=l.map(([k,n])=>`<button role="tab" data-
 
 /* ---------- grafico andamento ---------- */
 const min=t=>+t.slice(11,13)*60+ +t.slice(14,16);
-let gen=0;
+let gen=0,agg1=0,mosso=0;
 const nascosti=new Set(mem.get("ct-nasc",[])),tratt=t=>t.posto>8?"6 4":"";
 function legenda(){const T=ok(),MS=$("#leg"),n=T.filter(t=>!nascosti.has(t.s)).length;MS.hidden=!T.length;
   MS.querySelector("summary").innerHTML=`${L("Legenda")}: <b>${n==T.length?(n==1?L("1 titolo"):L("tutti i {0} titoli",n)):L("{0} di {1} visibili",n,T.length)}</b>`;
   $("#lista-leg").innerHTML=T.map(t=>`<label data-t="${esc(t.nome)}"><input type="checkbox" data-leg="${esc(t.s)}" ${nascosti.has(t.s)?"":"checked"}><svg aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="${col(t)}" stroke-width="3" stroke-dasharray="${tratt(t)}"/></svg>${esc(t.s)}</label>`).join("")+(T.length>1?`<button class="nudo pic" data-tutti="1">${L("Tutti")}</button><button class="nudo pic" data-tutti="0">${L("Nessuno")}</button>`:"")}
-async function andamento(){tabs("#tper",PER,periodo);legenda();const T=ok().filter(t=>!nascosti.has(t.s)),g=++gen,p=periodo,breve=p=="1g"||p=="5g";
+async function andamento(zitto){tabs("#tper",PER,periodo);legenda();const T=ok().filter(t=>!nascosti.has(t.s)),g=++gen,p=periodo,breve=p=="1g"||p=="5g";
   if(breve){const manca=T.filter(t=>!intra[p+t.s]||Date.now()-intra[p+t.s].q>120000);
-    if(manca.length){$("#gper").innerHTML=`<p class="tenue" style="padding:60px 0;text-align:center">${L("Carico i prezzi…")}</p>`;
-      await Promise.all(manca.map(async t=>{try{intra[p+t.s]={...await api(`/api/intraday?s=${encodeURIComponent(t.s)}&r=${p}`),q:Date.now()}}catch(e){intra[p+t.s]={t:[],c:[],q:Date.now()-100000,err:e.message}}}));
+    if(manca.length){if(!zitto||manca.some(t=>!intra[p+t.s]))$("#gper").innerHTML=`<p class="tenue" style="padding:60px 0;text-align:center">${L("Carico i prezzi…")}</p>`;
+      await Promise.all(manca.map(async t=>{try{intra[p+t.s]={...await api(`/api/intraday?s=${encodeURIComponent(t.s)}&r=${p}`),q:Date.now()}}catch(e){const v=intra[p+t.s];intra[p+t.s]=v?.t.length?{...v,q:Date.now()}:{t:[],c:[],q:Date.now()-100000,err:e.message}}}));
       if(g!=gen||!$("#gper"))return}}
   let serie=[],giorni=[],note=[];
   if(p=="5g")giorni=[...new Set(T.flatMap(t=>intra[p+t.s].t.map(x=>x.slice(0,10))))].sort().slice(-5);
@@ -318,7 +335,7 @@ async function andamento(){tabs("#tper",PER,periodo);legenda();const T=ok().filt
       if(r.corto)note.push(L("{0}: dati solo dal {1}.",t.s,data(r.dal)))}
     if(pts.length)serie.push({t,pts})}
   linee($("#gper"),serie,p,giorni);
-  $("#nper").textContent=[p=="1g"?L("Ultima seduta di ciascuna borsa, all'ora locale: le date possono essere diverse."):"",L("Variazione percentuale nella valuta di quotazione, dividendi esclusi."),...note].filter(Boolean).join(" ");}
+  $("#nper").textContent=[p=="1g"?L("Ultima seduta di ciascuna borsa, all'ora locale: le date possono essere diverse."):"",L("Variazione percentuale nella valuta di quotazione, dividendi esclusi."),...note,agg1?L("Aggiornato alle {0}. Finché guardi il confronto si aggiorna da solo.",new Date(agg1).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit"})):""].filter(Boolean).join(" ");}
 function rendimenti(){const T=ok(),p=periodo;
   $("#trend").innerHTML=`<table><thead><tr><th>${L("Titolo")}</th>${PER.map(q=>`<th data-k="${q[0]}" class="${q[0]==p?"sel":""}">${L(q[1])}</th>`).join("")}</tr></thead><tbody>${T.map(t=>`<tr><td><span class="pt" style="background:${col(t)}"></span> ${esc(t.s)}</td>${PER.map(q=>{const r=rend(t.dati,q[0]);return`<td class="${cls(r.v)} ${q[0]==p?"sel":""}" ${r.corto?`data-t="${esc(L("Dal {0}",data(r.dal)))}"`:""}>${perc(r.v)}${r.corto?"*":""}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
 function tacche(a,b,n){const r=(b-a)||1,m=10**Math.floor(Math.log10(r/n)),s=[1,2,5,10].map(k=>k*m).find(k=>r/k<=n);const o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)o.push(Math.abs(v)<s*1e-9?0:v);return o}
@@ -516,13 +533,13 @@ function avvisi(){if(!agg?.mail)return;for(const d of document.querySelectorAll(
 function mostraAgg(){if(!agg)return;const n=agg.nuova,b=$("#nuova");b.hidden=!n;$("#agg-riga").hidden=!agg.attivo;
   if(n){b.textContent=L("Aggiorna alla nuova versione");$("#agg-t").textContent=L("È disponibile StkComp {0}",n.versione);$("#agg-note").textContent=n.note}
   const s=agg.stato,corso=s=="scarico"||s=="avvio";$("#agg-ora").disabled=$("#agg-dopo").disabled=corso;$("#agg-bar").hidden=!corso;$("#agg-bar").value=agg.percento;
-  $("#agg-stato").innerHTML=s=="scarico"?L("Scarico l'aggiornamento: {0}%",agg.percento):s=="avvio"?L("Installo l'aggiornamento. StkComp si chiude e si riapre da solo."):s=="errore"?`${L("Aggiornamento non riuscito: la versione attuale resta com'è.")} <a href="${esc(agg.sito)}" target="_blank" rel="noopener">${L("Scaricalo dal sito")}</a>`:"";avvisi()}
+  $("#agg-stato").innerHTML=s=="scarico"?L("Scarico l'aggiornamento: {0}%",agg.percento):s=="avvio"?L("Installo l'aggiornamento. StkComp si chiude e si riapre da solo."):s=="manuale"?L("Ho aperto il disco di StkComp: chiudi StkComp, trascina la versione nuova in Applicazioni e riaprila."):s=="errore"?`${L("Aggiornamento non riuscito: la versione attuale resta com'è.")} <a href="${esc(agg.sito)}" target="_blank" rel="noopener">${L("Scaricalo dal sito")}</a>`:"";avvisi()}
 async function controllaAgg(subito){try{agg=await api("/api/aggiornamento"+(subito?"?subito=1":""))}catch{if(agg)agg.errore=true}mostraAgg()}
 $("#nuova").onclick=()=>$("#agg-fin").showModal();$("#agg-dopo").onclick=()=>$("#agg-fin").close();
 $("#agg-fin").addEventListener("cancel",e=>{if($("#agg-dopo").disabled)e.preventDefault()});
 $("#cerca-agg").onclick=async()=>{const o=$("#agg-esito");o.textContent=L("Controllo…");await controllaAgg(true);o.textContent=agg?.errore?L("Controllo non riuscito. Riprova tra poco."):agg?.nuova?"":L("Hai l'ultima versione.");if(agg?.nuova)$("#agg-fin").showModal()};
 $("#agg-ora").onclick=async()=>{try{agg=await invia("/api/aggiorna")}catch{return}mostraAgg();
-  const t=setInterval(async()=>{await controllaAgg();if(agg.stato=="errore"||agg.stato=="fermo")clearInterval(t)},700)};
+  const t=setInterval(async()=>{await controllaAgg();if(["errore","fermo","manuale"].includes(agg.stato))clearInterval(t)},700)};
 addEventListener("lingua",mostraAgg);setInterval(controllaAgg,6*36e5);
 
 /* ---------- eventi ---------- */

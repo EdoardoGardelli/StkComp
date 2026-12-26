@@ -4,9 +4,12 @@
 import hashlib
 import json
 import os
+import platform
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -16,17 +19,18 @@ from urllib.request import Request, urlopen
 
 import firma
 import versione as V
+from casa import CASA
 
-CASA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp")
 API = "https://api.github.com"
 SITO = "https://github.com"
-NOME_FILE = "StkComp-Setup.exe"
+NOME_MAC = {"arm64": "StkComp-Mac-AppleSilicon.dmg", "x86_64": "StkComp-Mac-Intel.dmg"}
+NOME_FILE = NOME_MAC.get(platform.machine(), NOME_MAC["x86_64"]) if sys.platform == "darwin" else "StkComp-Setup.exe"
 MASSIMO = 600_000_000
 chiudi = None  # impostata da desktop.py: chiude la finestra e quindi il programma
 
 _blocco = threading.Lock()
 _ultimo = {"quando": 0, "durata": 0, "dati": None, "errore": False}
-_scarico = {"stato": "fermo", "percento": 0}  # fermo, scarico, avvio, errore
+_scarico = {"stato": "fermo", "percento": 0}  # fermo, scarico, avvio, errore, manuale
 
 
 def numeri(v):
@@ -99,6 +103,39 @@ def stato(subito=False):
             "sito": f"{SITO}/{V.REPO}/releases/latest" if V.REPO else None, "mail": bool(V.POSTA), **_scarico}
 
 
+def app_mac():
+    """Il percorso di StkComp.app, se stiamo girando da li' e si puo' sostituire; altrimenti None."""
+    p, trovato, _ = sys.executable.partition(".app/Contents/")
+    app = p + ".app"
+    # Aperta senza spostarla in Applicazioni, macOS la fa girare da una copia temporanea in sola lettura.
+    if not trovato or "/AppTranslocation/" in app or not os.access(os.path.dirname(app), os.W_OK) or not os.access(app, os.W_OK):
+        return None
+    return app
+
+
+# Aspetta che StkComp si chiuda, mette la versione nuova al posto della vecchia e la riapre. Se qualcosa va storto rimette la vecchia.
+_SOSTITUISCI = """n=0; while kill -0 "$3" 2>/dev/null && [ $n -lt 200 ]; do sleep 0.3; n=$((n+1)); done
+rm -rf "$1.vecchia"
+if mv "$1" "$1.vecchia"; then if mv "$2" "$1"; then rm -rf "$1.vecchia"; else mv "$1.vecchia" "$1"; fi; fi
+rm -rf "$2"; open "$1"
+"""
+
+
+def sostituisci_mac(dmg, app, pid):
+    vol = tempfile.mkdtemp(prefix="stkcomp-")
+    nuova = os.path.join(os.path.dirname(app), ".StkComp-nuova.app")
+    subprocess.run(["/usr/bin/hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", vol, dmg], check=True, capture_output=True, timeout=300)
+    try:
+        shutil.rmtree(nuova, ignore_errors=True)
+        subprocess.run(["/usr/bin/ditto", os.path.join(vol, "StkComp.app"), nuova], check=True, capture_output=True, timeout=300)
+    except BaseException:
+        shutil.rmtree(nuova, ignore_errors=True)
+        raise
+    finally:
+        subprocess.run(["/usr/bin/hdiutil", "detach", "-force", vol], capture_output=True, timeout=60)
+    subprocess.Popen(["/bin/sh", "-c", _SOSTITUISCI, "sh", app, nuova, str(pid)], start_new_session=True)
+
+
 def _scarica(d):
     cart = os.path.join(CASA, "aggiornamento")
     finale = os.path.join(cart, NOME_FILE)
@@ -117,7 +154,15 @@ def _scarica(d):
             raise ValueError("impronta SHA-256 diversa")
         os.replace(finale + ".parte", finale)
         _scarico["stato"] = "avvio"
-        subprocess.Popen([finale, "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/AGGIORNA=1"], cwd=cart, close_fds=True)
+        if sys.platform == "darwin":
+            app = app_mac()
+            if not app:  # si apre il disco: l'utente trascina StkComp in Applicazioni
+                subprocess.Popen(["/usr/bin/open", finale])
+                _scarico["stato"] = "manuale"
+                return
+            sostituisci_mac(finale, app, os.getpid())
+        else:
+            subprocess.Popen([finale, "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/AGGIORNA=1"], cwd=cart, close_fds=True)
         time.sleep(1.5)  # il tempo di mostrare "Sto installando" nella pagina
         if chiudi:
             chiudi()
@@ -134,7 +179,7 @@ def _scarica(d):
 def installa():
     with _blocco:
         d = _ultimo["dati"]
-        if d and sys.platform == "win32" and _scarico["stato"] in ("fermo", "errore"):
+        if d and sys.platform in ("win32", "darwin") and _scarico["stato"] in ("fermo", "errore", "manuale"):
             _scarico.update(stato="scarico", percento=0)
             threading.Thread(target=_scarica, args=(d,), daemon=True).start()
     return stato()

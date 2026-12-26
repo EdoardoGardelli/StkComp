@@ -22,12 +22,14 @@ import yfinance as yf
 import aggiorna
 import foto
 import mercati
+import monete
 import notizie
 import sec
 import settori
 import titolistato
 import temi
 import trad
+from casa import CASA
 from versione import VERSIONE
 
 PORTA = int(os.environ.get("COMPARATORE_PORTA", "8765"))
@@ -525,6 +527,22 @@ def quotazioni(gruppo):
     return con_cache(("mer", gruppo), 240, f)
 
 
+def monete_da(base):
+    """Le monete del mondo rispetto a quella scelta. La tabella in dollari vale un quarto d'ora per qualsiasi base."""
+    def f():
+        with _scarico:
+            df = yahoo(lambda: yf.download(monete.SIMBOLI, start=(dt.date.today() - dt.timedelta(days=378)).isoformat(), interval="1d",
+                                           auto_adjust=False, progress=False))
+        t = monete.tabella(df) if df is not None and len(df) else {}
+        if len(t) < 5:
+            raise Errore("Quotazioni non disponibili in questo momento.")
+        return t
+    t = con_cache(("monete",), 900, f)
+    if base not in t:
+        raise Errore("Yahoo Finance non fornisce ora il cambio di questa moneta: scegline un'altra.", 404)
+    return monete.contro(t, base)
+
+
 def stati():
     """Rendimenti dei titoli di Stato: la Riksbank accetta poche richieste al minuto, quindi le serie giornaliere arrivano in piu' giri."""
     v = _cache.get("stati")
@@ -570,7 +588,6 @@ def ultime_notizie(lingue):
         return {**notizie.raccogli(lingue, prendi, ex.map), "ora": dt.datetime.now().strftime("%H:%M")}
 
 
-CASA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp")
 STATICI = {"/LICENSE.txt": "text/plain", "/LICENZE_TERZI.txt": "text/plain", "/lingue.js": "text/javascript", "/mercati.js": "text/javascript", "/guida.js": "text/javascript", "/trad/translator.js": "text/javascript",
            "/trad/translator-worker.js": "text/javascript", "/trad/bergamot-translator-worker.js": "text/javascript",
            "/trad/bergamot-translator-worker.wasm": "application/wasm"}
@@ -656,8 +673,10 @@ class Gestore(BaseHTTPRequestHandler):
             if u.path in STATICI:
                 with open(os.path.join(QUI, *u.path[1:].split("/")), "rb") as fh:
                     return self.rispondi(200, fh.read(), STATICI[u.path] + "; charset=utf-8" * STATICI[u.path].startswith("text/"))
-            if u.path == "/api/mercati" and a.get("g") in mercati.GRUPPI:
+            if u.path == "/api/mercati" and a.get("g") in mercati.GRUPPI and a["g"] != "monete":
                 return self.rispondi(200, stati() if a["g"] == "stati" else quotazioni(a["g"]))
+            if u.path == "/api/monete" and a.get("b") in monete.CODICI:
+                return self.rispondi(200, monete_da(a["b"]))
             if u.path == "/api/obbligazioni":
                 return self.rispondi(200, titolistato.cerca(a["q"][:80]) if a.get("q") else {"stato": "pronto", "n": 0, "voci": []})
             if u.path == "/api/catalogo":

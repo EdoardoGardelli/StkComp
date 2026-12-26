@@ -19,8 +19,8 @@ import unicodedata
 from urllib.request import Request, urlopen
 
 import versione as V
+from casa import CASA
 
-CASA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp")
 BCE = "https://www.ecb.europa.eu"
 # codice | codice OCSE | inizio dei nomi con cui si puo' cercare, nelle cinque lingue ("+" = parole vicine)
 _P = """IT|ITA|ital

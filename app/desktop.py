@@ -5,7 +5,8 @@ import os
 import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-CASA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp")
+sys.path.insert(0, QUI)
+from casa import CASA  # noqa: E402
 REGISTRO = os.path.join(CASA, "registro.txt")
 os.makedirs(CASA, exist_ok=True)
 if sys.platform == "win32":
@@ -14,8 +15,11 @@ if sys.platform == "win32":
         if os.path.isdir(d):
             os.environ["PATH"] = d + os.pathsep + os.environ.get("PATH", "")
             os.add_dll_directory(d)
-if sys.stderr is None or sys.stdout is None:  # pythonw: niente console, si scrive su file
+if sys.stderr is None or sys.stdout is None or (sys.platform == "darwin" and getattr(sys, "frozen", False)):  # niente console, si scrive su file
     sys.stdout = sys.stderr = open(REGISTRO, "w", encoding="utf-8", buffering=1)
+if sys.platform == "darwin":  # il Python racchiuso nell'app non trova da solo i certificati per le connessioni sicure
+    import certifi
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 
 import subprocess  # noqa: E402
 import threading  # noqa: E402
@@ -33,6 +37,9 @@ def messaggio(testo):
     if sys.platform == "win32":
         import ctypes
         ctypes.windll.user32.MessageBoxW(None, testo, NOME, 0x10)
+    elif sys.platform == "darwin":
+        subprocess.run(["/usr/bin/osascript", "-e", "on run a", "-e", 'display alert (item 1 of a) message (item 2 of a) as critical', "-e", "end run",
+                        NOME, testo], check=False)
 
 
 def gia_aperta():
@@ -109,7 +116,7 @@ def finestra():
         time.sleep(max(0, 2.3 - (time.monotonic() - t0)))  # il tempo di vedere il logo completo
         w.load_url(url + "?avvio")
     webview.start(carica, gui="edgechromium" if sys.platform == "win32" else None, private_mode=False,
-                  storage_path=os.path.join(CASA, "finestra"), icon=os.path.join(QUI, "icona.ico"))
+                  storage_path=os.path.join(CASA, "finestra"), icon=os.path.join(QUI, "icona.ico") if sys.platform == "win32" else None)
 
 
 def finestra_edge(url):

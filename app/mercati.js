@@ -9,21 +9,30 @@ const PM=[["5g","5 g"],["1m","1 m"],["6m","6 m"],["ytd","Inizio anno"],["1a","1 
 const Q={},err={};let sel=mem.get("ct-msel",["FTSEMIB.MI","^GSPC","GC=F"]),perM=mem.get("ct-mper","6m"),giorno="rialzi",liste={},ultimo=0,timerM;
 if(!Array.isArray(sel))sel=[];const posti={};
 /* i nomi dei Paesi arrivano come "paese:IT" e si scrivono nella lingua della pagina */
-const PAESE=(c,l)=>{try{return new Intl.DisplayNames([l||LOC()],{type:"region"}).of(c)||c}catch{return c}},NM=n=>n.startsWith("paese:")?PAESE(n.slice(6)):L(n);
-const tutti=()=>[...(Q.miei||[]),...GR.flatMap(([g])=>Q[g]||[])],tasso=x=>(Q.tassi||[]).includes(x)||(Q.stati||[]).includes(x),nome=x=>NM(x.nome)+((Q.stati||[]).includes(x)?" "+L("10 anni"):"")+((Q.futures||[]).includes(x)?" fut.":(Q.etftemi||[]).includes(x)?" ETF":"");
+const PAESE=(c,l)=>{try{return new Intl.DisplayNames([l||LOC()],{type:"region"}).of(c)||c}catch{return c}},MON=(c,l)=>{if(c=="CNH")return MON("CNY",l)+" offshore";try{const n=new Intl.DisplayNames([l||LOC()],{type:"currency"}).of(c)||c;return n[0].toUpperCase()+n.slice(1)}catch{return c}},
+  NM=n=>n.startsWith("paese:")?PAESE(n.slice(6)):n.startsWith("moneta:")?MON(n.slice(7)):L(n);
+/* monete del mondo: quanto vale 1 unita' della moneta di base nelle altre */
+let base=mem.get("ct-mbase","EUR");if(!/^[A-Z]{3}$/.test(base))base="EUR";const PRIME=["EUR","USD","GBP","JPY","CHF","CNY","CAD","AUD","NZD","SEK","NOK","DKK"],eFX=s=>s.startsWith("FX:"),finta=s=>eFX(s)||s.startsWith("TS:");
+const perNome=l=>l.sort((a,b)=>{const i=PRIME.indexOf(a),j=PRIME.indexOf(b);return i>=0||j>=0?(i<0?99:i)-(j<0?99:j):MON(a).localeCompare(MON(b),LOC())});
+const cifre=v=>nf(v,v>=1000?0:v>=20?2:v>=.1?4:Math.min(10,3-Math.floor(Math.log10(v))));
+function monete(){const l=Q.monete||[],m=new Map(l.map(x=>[x.cod,x])),codici=[...CATAL.values()].filter(v=>eFX(v.s)).map(v=>v.s.slice(3));
+  let su=0,giu=0;for(const x of l){const i=taglio(x,perM),r=x.c.at(-1)/x.c[i]-1;if(r>.0005)su++;else if(r<-.0005)giu++}
+  return`<div class="fila mbase"><label for="mbase">${L("Moneta di base")}</label><select id="mbase" data-h="mbase">${perNome(codici).map(c=>`<option value="${c}" ${c==base?"selected":""}>${esc(MON(c))} (${c})</option>`).join("")}</select></div>`+
+  (l.length?`<p class="pic tenue">${L("Ogni riquadro dice quanto vale 1 {0} in un'altra moneta. Se sale, la moneta di base si rafforza.",base)} ${L("Nel periodo scelto, {0}: più forte contro {1} monete, più debole contro {2}.",esc(MON(base)),su,giu)}</p><div class="quot">${perNome([...m.keys()]).map(c=>tessera(m.get(c),"monete")).join("")}</div>`:`<p class="tenue">${err.monete?esc(err.monete):L("Carico…")}</p>`)}
+const tutti=()=>[...(Q.miei||[]),...GR.flatMap(([g])=>Q[g]||[])],tasso=x=>(Q.tassi||[]).includes(x)||(Q.stati||[]).includes(x),nome=x=>eFX(x.s)?base+"/"+x.cod:NM(x.nome)+((Q.stati||[]).includes(x)?" "+L("10 anni"):"")+((Q.futures||[]).includes(x)?" fut.":(Q.etftemi||[]).includes(x)?" ETF":"");
 const posto=s=>{if(!posti[s]){const o=new Set(sel.filter(k=>k!=s).map(k=>posti[k]));let n=1;while(o.has(n))n++;posti[s]=n}return posti[s]};
 /* i periodi usano le stesse regole del confronto titoli: 5 g = 5 sedute, gli altri = mesi di calendario */
 const taglio=(x,p)=>x.mese?Math.max(0,x.c.length-({ytd:new Date(x.d.at(-1)).getMonth()+2,"1a":13}[p]||7)):tratto(x,p);  // medie mensili: almeno 6 mesi
 function mini(x){const i=taglio(x,perM),c=x.c.slice(i);if(c.length<2)return"";const a=Math.min(...c),b=Math.max(...c)-a||1,W=140;
   return`<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${c.map((v,j)=>`${(j/(c.length-1)*W).toFixed(1)},${(28-(v-a)/b*26).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--${c.at(-1)>=c[0]?"su":"giu"})" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
-const valore=(x,g)=>tasso(x)?nf(x.c.at(-1),2)+"%":nf(x.c.at(-1),g=="valute"&&x.c.at(-1)<20?4:2);
+const valore=(x,g)=>g=="monete"?cifre(x.c.at(-1)):tasso(x)?nf(x.c.at(-1),2)+"%":nf(x.c.at(-1),g=="valute"&&x.c.at(-1)<20?4:2);
 const varia=x=>{const a=x.c.at(-1),b=x.c.at(-2);return tasso(x)?{v:a-b,t:L("{0} pb",(a>b?"+":a<b?"−":"")+nf(Math.abs(a-b)*100,1))}:{v:a-b,t:perc((a/b-1)*100,2)}};
 const tessera=(x,g)=>{const v=varia(x),on=sel.includes(x.s);
-   return`<button class="qm" data-s="${esc(x.s)}" aria-pressed="${on}" data-t="${esc(x.mese?L("Media mensile: {0}",new Date(x.d.at(-1)+"T12:00").toLocaleDateString(LOC(),{month:"long",year:"numeric"})):L("Ultimo dato: {0}",data(x.d.at(-1))))}"><span class="n">${on?`<span class="pt" style="background:var(--s${posto(x.s)})"></span>`:""}${esc(g=="miei"?x.nome:NM(x.nome))}</span><b>${valore(x,g)}</b><span class="v ${cls(v.v)}">${v.t}</span>${mini(x)}</button>`};
+   return`<button class="qm" data-s="${esc(x.s)}" aria-pressed="${on}" data-t="${esc(x.mese?L("Media mensile: {0}",new Date(x.d.at(-1)+"T12:00").toLocaleDateString(LOC(),{month:"long",year:"numeric"})):L("Ultimo dato: {0}",data(x.d.at(-1))))}"><span class="n">${on?`<span class="pt" style="background:var(--s${posto(x.s)})"></span>`:""}${esc(g=="miei"?x.nome:g=="monete"?`${x.cod} · ${NM(x.nome)}`:NM(x.nome))}</span><b>${valore(x,g)}</b><span class="v ${cls(v.v)}">${v.t}</span>${mini(x)}</button>`};
 const serve=g=>apertiG.has(g)||(CATAL.size&&[...sel].some(s=>CATAL.get(s)?.g==g));
 function griglie(){$("#gruppi").innerHTML=(miei.length?`<div><h2 data-h="g-miei">${L("Scelti da te")}</h2><div class="quot">${(Q.miei||[]).map(x=>tessera(x,"miei")).join("")||`<p class="tenue">${err.miei?esc(err.miei):L("Carico…")}</p>`}</div></div>`:"")+
-  GR.map(([g,n,q])=>`<details class="mg" data-g="${g}" ${apertiG.has(g)?"open":""}><summary data-h="g-${g}"><h2>${L(n)}</h2> <span class="tenue">${q}</span></summary>${!apertiG.has(g)?"":Q[g]?`<div class="quot">${Q[g].map(x=>tessera(x,g)).join("")}</div>`:`<p class="tenue">${err[g]?esc(err[g]):L("Carico…")}</p>`}</details>`).join("")}
-async function caricaG(g){try{Q[g]=await api("/api/mercati?g="+g);delete err[g]}catch(e){err[g]=e.message}}
+  GR.map(([g,n,q])=>`<details class="mg" data-g="${g}" ${apertiG.has(g)?"open":""}><summary data-h="g-${g}"><h2>${L(n)}</h2> <span class="tenue">${q}</span></summary>${!apertiG.has(g)?"":g=="monete"?monete():Q[g]?`<div class="quot">${Q[g].map(x=>tessera(x,g)).join("")}</div>`:`<p class="tenue">${err[g]?esc(err[g]):L("Carico…")}</p>`}</details>`).join("")}
+async function caricaG(g){const b=base;try{const r=await api(g=="monete"?"/api/monete?b="+b:"/api/mercati?g="+g);if(g=="monete"&&b!=base)return;Q[g]=r;delete err[g]}catch(e){err[g]=e.message}}
 async function caricaMiei(){const v=[];delete err.miei;await Promise.all(miei.map(async m=>{try{v.push({...await api("/api/strumento?s="+encodeURIComponent(m.s)),nome:m.nome})}catch(e){err.miei=e.message}}));
   Q.miei=miei.map(m=>v.find(x=>x.s==m.s)).filter(Boolean)}
 const catalogo=api("/api/catalogo").then(l=>{GR=l.map(x=>[x.g,x.titolo,x.voci.length]);for(const x of l)for(const v of x.voci)CATAL.set(v.s,{...v,g:x.g,titolo:x.titolo})}).catch(()=>{});
@@ -46,7 +55,8 @@ $("#gruppi").addEventListener("toggle",async e=>{const g=e.target.dataset?.g;if(
 
 /* ---------- ricerca di tutto cio' che e' quotato e non e' un'azione ---------- */
 const nrm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9&^=.]+/g," ").trim();
-const tuttiN=v=>v.nome.startsWith("paese:")?["it","en","es","fr","de"].map(l=>PAESE(v.nome.slice(6),l)):[v.nome,...(DIZ[v.nome]||[])];
+const tuttiN=v=>v.nome.startsWith("paese:")?["it","en","es","fr","de"].map(l=>PAESE(v.nome.slice(6),l)):
+  v.nome.startsWith("moneta:")?["it","en","es","fr","de"].flatMap(l=>{const c=v.nome.slice(7);return[MON(c,l),...(c[0]=="X"||c=="EUR"?[]:[PAESE(c.slice(0,2),l)])]}):[v.nome,...(DIZ[v.nome]||[])];
 const parole=v=>v.pp??=nrm([...tuttiN(v),v.parole,v.s,v.titolo].join(" ")).split(" ");
 const nomiDi=v=>tuttiN(v).map(x=>nrm(x).replace(/ (etc|fondo sprott)$/,""));
 function nelCatalogo(q){const w=nrm(q).split(" ").filter(Boolean);if(!w.length)return[];const o=[];
@@ -60,8 +70,8 @@ const SENZA=[[/^(tungst|wolfram|volfram)/,"tungsteno"],[/^(cobalt|kobalt)/,"nich
 const OBBL=/^(btp|bot|cct|bund|oat|bono|bonos|bond|obbligazion|obligacion|obligation|anleihe)|^(it|xs|de|fr|es|us|eu)\d[a-z0-9]{9}$/;
 const TIPO={ETF:"ETF",Fondo:"Fondo",Indice:"Indice",Future:"Future",Valuta:"Valuta",Criptovaluta:"Criptovaluta"};
 let trovati=[];
-const rigaS=x=>{const i=trovati.push(x)-1,gia=titoli.some(t=>t.s==x.s);return`<div class="res str"><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc([x.s.startsWith("TS:")?"":x.s,x.tipo?L(TIPO[x.tipo]):L(x.titolo),x.borsa].filter(Boolean).join(" · "))}</span></div><button data-ved="${i}">${L("Andamento")}</button>${x.s.startsWith("TS:")?"":`<button data-conf="${i}" ${gia?"disabled":""} aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}">${gia?"✓":"+"}</button>`}</div>`};
-const daCat=v=>({s:v.s,nome:v.s.startsWith("TS:")?`${NM(v.nome)}: ${L("titoli di Stato a 10 anni")}`:L(v.nome),titolo:v.titolo,cat:true});
+const rigaS=x=>{const i=trovati.push(x)-1,gia=titoli.some(t=>t.s==x.s);return`<div class="res str"><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc([finta(x.s)?"":x.s,x.tipo?L(TIPO[x.tipo]):L(x.titolo),x.borsa].filter(Boolean).join(" · "))}</span></div><button data-ved="${i}">${L("Andamento")}</button>${finta(x.s)?"":`<button data-conf="${i}" ${gia?"disabled":""} aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}">${gia?"✓":"+"}</button>`}</div>`};
+const daCat=v=>({s:v.s,nome:eFX(v.s)?`${NM(v.nome)} (${v.s.slice(3)})`:v.s.startsWith("TS:")?`${NM(v.nome)}: ${L("titoli di Stato a 10 anni")}`:L(v.nome),titolo:v.titolo,cat:true});
 /* due riquadri: sopra le aziende il catalogo, sotto gli strumenti trovati su Yahoo. Rende quanti risultati ha mostrato */
 window.cercaStrumenti=async(q,vale)=>{trovati=[];const A=$("#cat"),B=$("#alt");A.innerHTML=B.innerHTML=$("#obb").innerHTML="";await catalogo;if(!vale())return 0;
   const w=nrm(q).split(" "),nota=[];
@@ -98,7 +108,12 @@ $("#pannello").addEventListener("click",e=>{const v=e.target.dataset?.ved,k=e.ta
   if(t){svuotaStrumenti();$("#aree").innerHTML=`<button class="nudo" data-tutti-temi="1">‹ ${L("Tutti i temi e settori")}</button>`;apriArea(t)}
   if(k!=null){const x=trovati[k];aggiungi({s:x.s,nome:x.nome});e.target.disabled=true;e.target.textContent="✓"}
   if(v!=null)vedi(trovati[v])});
-async function vedi(x){if(!CATAL.has(x.s)&&!miei.some(m=>m.s==x.s)){miei=[{s:x.s,nome:x.nome},...miei].slice(0,12)}accendi(x.s);salvaSel();apri(false);vai(1);$("#mercati").scrollTop=0;
+/* cambiare base: la moneta che diventa base lascia il posto, tra quelle scelte, alla base di prima */
+async function cambiaBase(b){const v=base;if(b==v)return;base=b;mem.set("ct-mbase",b);const i=sel.indexOf("FX:"+b);if(i>=0){sel[i]="FX:"+v;posti["FX:"+v]=posti["FX:"+b];delete posti["FX:"+b];salvaSel()}
+  delete Q.monete;delete err.monete;griglie();$("#mbase")?.focus();grafico();await caricaG("monete");griglie();grafico()}
+$("#gruppi").addEventListener("change",e=>{if(e.target.id=="mbase")cambiaBase(e.target.value)});
+async function vedi(x){if(x.s=="FX:"+base){const n=base=="EUR"?"USD":"EUR";base=n;mem.set("ct-mbase",n);sel=sel.filter(s=>s!="FX:"+n);delete Q.monete}
+  if(!CATAL.has(x.s)&&!miei.some(m=>m.s==x.s)){miei=[{s:x.s,nome:x.nome},...miei].slice(0,12)}accendi(x.s);salvaSel();apri(false);vai(1);$("#mercati").scrollTop=0;
   const g=CATAL.get(x.s)?.g;if(g&&!apertiG.has(g)){apertiG.add(g);mem.set("ct-mgr",[...apertiG])}if(partita){if(g){if(!Q[g])await caricaG(g)}else await caricaMiei();griglie();grafico()}}
 
 $("#mper").onclick=e=>{const k=e.target.dataset.k;if(k){perM=k;mem.set("ct-mper",k);griglie();grafico()}};
