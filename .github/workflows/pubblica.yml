@@ -34,11 +34,15 @@ jobs:
           architecture: x64
       - name: Controlla che etichetta e versione coincidano
         id: v
+        env:
+          PUBBLICA: ${{ github.ref_type == 'tag' || inputs.pubblica }}
         run: |
           $v = python -c "import sys; sys.path.insert(0, 'app'); import versione; print(versione.VERSIONE)"
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw "Etichetta $env:GITHUB_REF_NAME, ma app/versione.py dice $v" }
           "VERSIONE=$v" >> $env:GITHUB_ENV
           "versione=$v" >> $env:GITHUB_OUTPUT
+          $k = python -c "import sys; sys.path.insert(0, 'app'); import versione; print(versione.CHIAVE)"
+          if ($env:PUBBLICA -eq 'true' -and $k -notmatch '^[0-9a-f]{64}$') { throw 'Manca la chiave di firma in app/versione.py' }
       - name: Prepara la cartella del programma
         env:
           ORIGINE: ${{ steps.py.outputs.python-path }}

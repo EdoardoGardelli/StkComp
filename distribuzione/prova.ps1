@@ -22,6 +22,14 @@ Start-Process "$app\python\pythonw.exe" -ArgumentList '-s','-E',"`"$app\desktop.
 $p = Aspetta; if ($p.versione -ne $env:VERSIONE) { throw "Versione $($p.versione)" }
 $a = Invoke-RestMethod http://127.0.0.1:8766/api/aggiornamento; if (-not $a.attivo) { throw 'Aggiornamenti spenti' }
 "Avvio ok, versione $($p.versione)"; Get-Content "$dati\registro.txt" -ErrorAction SilentlyContinue
+# Dati veri di Yahoo: solo informativo, perche' Yahoo puo' rifiutare i server di GitHub.
+foreach ($g in 'indici','metalli','energia','agricoli','valute','cripto','tassi','futures','etf','etftemi','indicieu','indicimondo','volatilita','euro','dollaro') {
+  try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/mercati?g=$g" -TimeoutSec 60; "$g`: $($r.Count) con dati" } catch { "$g`: $($_.ErrorDetails.Message)" }
+}
+foreach ($q in 'MSCI World','oro','btp','LVMH','cardano','fondo pimco','argento','EUR/PEN','tungsteno','nasdaq','XS2') {
+  try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/strumenti?q=$([uri]::EscapeDataString($q))" -TimeoutSec 60; "$q`: $($r.Count) -> $((($r | Select-Object -First 4) | ForEach-Object { "$($_.s) [$($_.tipo)]" }) -join ', ')" } catch { "$q`: $($_.ErrorDetails.Message)" }
+}
+foreach ($x in 'IWDA.AS','TUG=F') { try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/strumento?s=$([uri]::EscapeDataString($x))" -TimeoutSec 60; "$x`: $($r.d.Count) giorni, $($r.valuta)" } catch { "$x`: $($_.ErrorDetails.Message)" } }
 Set-Content "$dati\segno.txt" 'x'
 Chiudi
 Installa @('/AGGIORNA=1')  # come fa il pulsante: deve riaprire l'app da solo

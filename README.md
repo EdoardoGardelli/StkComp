@@ -17,6 +17,7 @@ Al primo avvio Windows può mostrare "PC protetto da Windows", perché il progra
 
 1. Cambia il numero in `app/versione.py` e scrivi le novità in `NOVITA.md`.
 2. Apri **Actions**, **Pubblica StkComp**, **Run workflow**, metti la spunta e conferma. GitHub costruisce il programma, lo prova su Windows e lo pubblica.
+3. Firma la versione dalla finestra **Gestione** e aggiungi il file `.firma` alla pagina della versione. Senza firma, l'app non propone l'aggiornamento.
 
 ## Licenza
 

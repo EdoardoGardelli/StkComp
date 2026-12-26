@@ -179,14 +179,20 @@ spazi=space espaci=space espace=space raumfahrt=space difes=defense defens=defen
 moda=fashion luss=luxury lujo=luxury luxe=luxury vino=wine vin=wine wein=wine birra=beer cerveza=beer caffe=coffee cafe=coffee cibo=food aliment=food giochi=games videogioc=gaming
 turism=travel viagg=travel hotel=hotel casin=casino immobil=real+estate cement=cement carta=paper legno=timber chimic=chemical plastic=plastics vetro=glass gomm=rubber pneumatic=tire
 tess=textile elettric=electric electric=electric elettronic=electronics energi=energy petroli=petroleum gas=gas carbon=coal ener=energy software=software cyber=cyber crittograf=cryptography
-cloud=cloud telecom=telecom superconduttor=superconductor vuoto=vacuum criogen=cryogenic ciclotron=cyclotron radiaz=radiation isotop=isotope nano=nano grafen=graphene ceramic=ceramics titanio=titanium""".split())
+cloud=cloud telecom=telecom superconduttor=superconductor vuoto=vacuum criogen=cryogenic ciclotron=cyclotron radiaz=radiation isotop=isotope nano=nano grafen=graphene ceramic=ceramics titanio=titanium tungsten=tungsten wolfram=tungsten antimoni=antimony stagno=tin estano=tin piombo=lead plomo=lead nichel=nickel niquel=nickel cobalt=cobalt zinc=zinc platin=platinum palladi=palladium allumini=aluminum alumini=aluminum
+hierro=iron trigo=wheat weizen=wheat zuccher=sugar azucar=sugar cotone=cotton algodon=cotton cacao=cocoa burro=butter benzin=gasoline metano=natural+gas mundo=world monde=world obbligazion=bond obligacion=bond anleihe=bond emergent=emerging dollar=dollar sterlin=pound""".split())
+
+
+# Parole corte: solo se scritte per intero ("oro" non deve scattare con "orologi", ne' "riso" con "risonanza").
+ESATTE = {"oro": "gold", "or": "gold", "grano": "wheat", "mais": "corn", "maiz": "corn", "soia": "soybean", "soja": "soybean", "riso": "rice",
+          "ferro": "iron", "latte": "milk", "mondo": "world", "azioni": "equity", "acciones": "equity", "aktien": "equity"}
 
 
 def in_inglese(q):
     """'laser medicali' -> 'laser medical'; None se nessuna parola e' nel glossario."""
     out, trovata = [], False
     for p in _norm(q).split():
-        r = next((GLOSSARIO[p[:n]] for n in range(len(p), 2, -1) if p[:n] in GLOSSARIO), None)
+        r = ESATTE.get(p) or next((GLOSSARIO[p[:n]] for n in range(len(p), 2, -1) if p[:n] in GLOSSARIO), None)
         trovata |= bool(r)
         if r or p not in _VUOTE:
             out.append((r or p).replace("+", " "))

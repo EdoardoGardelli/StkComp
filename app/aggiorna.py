@@ -10,9 +10,11 @@ import sys
 import threading
 import time
 import webbrowser
+from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
+import firma
 import versione as V
 
 CASA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp")
@@ -57,9 +59,28 @@ def pubblicata():
     return None
 
 
+def firmata(d, chiave):
+    """Vero se accanto al programma c'e' la firma del creatore per questa versione e questo file."""
+    try:
+        with urlopen(Request(d["url"] + ".firma", headers={"User-Agent": "StkComp/" + V.VERSIONE}), timeout=10) as r:
+            f = bytes.fromhex(r.read(1000).decode("ascii").strip())
+    except HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+    except ValueError:
+        return False
+    return firma.verifica(bytes.fromhex(chiave), firma.messaggio(d["versione"], d["impronta"]), f)
+
+
 def _chiedi():
     d = pubblicata()
-    return d if d and numeri(d["versione"]) > numeri(V.VERSIONE) else None
+    if not d or numeri(d["versione"]) <= numeri(V.VERSIONE):
+        return None
+    if V.CHIAVE and not firmata(d, V.CHIAVE):  # senza firma valida la versione nuova non si propone nemmeno
+        print("Aggiornamento", d["versione"], "ignorato: firma mancante o non valida.", file=sys.stderr)
+        return None
+    return d
 
 
 def stato(subito=False):

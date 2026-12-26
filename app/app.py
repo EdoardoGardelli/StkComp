@@ -31,7 +31,7 @@ from versione import VERSIONE
 
 PORTA = int(os.environ.get("COMPARATORE_PORTA", "8765"))
 QUI = os.path.dirname(os.path.abspath(__file__))
-SIMBOLO = re.compile(r"^[A-Za-z0-9.\-^=&]{1,20}$")
+SIMBOLO = re.compile(r"^[A-Za-z0-9.\-^=&]{1,24}$")
 
 _cache, _blocchi, _lock = {}, {}, threading.Lock()
 _limite = threading.Semaphore(5)
@@ -113,13 +113,52 @@ def cambio_eur(c):
 MINORI = (".DU", ".HM", ".HA", ".MU", ".BE", ".SG", ".DUS", ".XC", ".XD")  # listini secondari: duplicati
 
 
+def _yahoo_cerca(q):
+    return con_cache(("q", q.lower()), 3600, lambda: yahoo(lambda: yf.Search(q, max_results=20, news_count=0, lists_count=0, recommended=0).quotes) or [])
+
+
 def cerca(q):
-    def f():
-        r = yahoo(lambda: yf.Search(q, max_results=20, news_count=0, lists_count=0, recommended=0).quotes)
-        return [{"s": x["symbol"], "nome": x.get("longname") or x.get("shortname") or x["symbol"],
-                 "borsa": x.get("exchDisp") or x.get("exchange") or "", "campo": x.get("industry") or x.get("sector")}
-                for x in (r or []) if x.get("quoteType") == "EQUITY" and x.get("symbol")]
-    return con_cache(("q", q.lower()), 3600, f)
+    return [{"s": x["symbol"], "nome": x.get("longname") or x.get("shortname") or x["symbol"],
+             "borsa": x.get("exchDisp") or x.get("exchange") or "", "campo": x.get("industry") or x.get("sector")}
+            for x in _yahoo_cerca(q) if x.get("quoteType") == "EQUITY" and x.get("symbol")]
+
+
+# Tutto cio' che ha una quotazione e non e' un'azione. I nomi li traduce la pagina.
+TIPI = {"ETF": "ETF", "MUTUALFUND": "Fondo", "INDEX": "Indice", "FUTURE": "Future", "CURRENCY": "Valuta", "CRYPTOCURRENCY": "Criptovaluta"}
+
+
+def cerca_strumenti(q):
+    """ETF, fondi, indici, futures, valute e criptovalute che corrispondono al testo, anche in inglese."""
+    def nomi(p):
+        def f():
+            df = yahoo(lambda: yf.Lookup(p).get_all(count=60), 1)
+            return [{**r, "symbol": s} for s, r in zip(df.index, df.to_dict("records"))]
+        try:
+            return con_cache(("tutto", p.lower()), 3600, f)
+        except Errore:
+            return []
+    ing = settori.in_inglese(q) if len(q) > 3 else None
+    parole = list(dict.fromkeys(x for x in (q, ing) if x))
+    out, visti, quanti, errore = [], set(), {}, None
+    for fonte in [_yahoo_cerca] + [nomi] * (len(q) > 2):
+        for p in parole:
+            try:
+                righe = fonte(p)
+            except Errore as e:
+                errore, righe = e, []
+            for x in righe:
+                tipo, s = TIPI.get(str(x.get("quoteType") or "").upper()), str(x.get("symbol") or "")
+                nome = next((v for v in (x.get("longname"), x.get("shortname"), x.get("shortName")) if isinstance(v, str) and v), s)
+                k = (tipo, _nome_chiave(nome))
+                if not tipo or s in visti or not SIMBOLO.match(s) or s.endswith(MINORI) or quanti.get(k, 0) >= 3 or quanti.get(tipo, 0) >= 15:
+                    continue
+                visti.add(s)
+                quanti[k], quanti[tipo] = quanti.get(k, 0) + 1, quanti.get(tipo, 0) + 1
+                borsa = x.get("exchDisp") or x.get("exchange")
+                out.append({"s": s, "nome": nome, "borsa": borsa if isinstance(borsa, str) else "", "tipo": tipo})
+    if not out and errore:
+        raise errore
+    return out[:40]
 
 
 def per_nome(q):
@@ -197,7 +236,7 @@ def _nome_chiave(n):
     return " ".join(w for w in n.split() if w not in fine) or n
 
 
-MERCATO_DI = {**dict.fromkeys(["MI"], "it"), **dict.fromkeys("T HK KS KQ TW SS SZ TO V AX SA NS BO SI MX SR JO".split(), "as")}
+MERCATO_DI = {**dict.fromkeys(["MI"], "it"), **dict.fromkeys("T HK KS KQ TW SS SZ TO V AX SA NS BO SI MX SR JO JK".split(), "as")}
 
 
 def quote(simboli):
@@ -480,6 +519,22 @@ def quotazioni(gruppo):
     return con_cache(("mer", gruppo), 240, f)
 
 
+def strumento(s):
+    """Prezzi dell'ultimo anno di un solo strumento, per la schermata dei mercati."""
+    def f():
+        t = yf.Ticker(s)
+        h = yahoo(lambda: t.history(start=(dt.date.today() - dt.timedelta(days=378)).isoformat(), interval="1d", auto_adjust=False))
+        c = h["Close"].dropna() if h is not None and len(h) else []
+        if len(c) < 2:
+            raise Errore("Nessun dato di borsa per {0}.", 404, s)
+        try:
+            valuta = (t.history_metadata or {}).get("currency") or ""
+        except Exception:
+            valuta = ""
+        return {"s": s, "d": [str(x)[:10] for x in c.index], "c": [float(f"{x:.6g}") for x in c], "valuta": valuta}
+    return con_cache(("str", s), 240, f)
+
+
 def del_giorno(lista):
     def f():
         r = yahoo(lambda: yf.screen(mercati.LISTE[lista], count=8))
@@ -497,7 +552,7 @@ def ultime_notizie(lingue):
 
 
 CASA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StkComp")
-STATICI = {"/LICENSE.txt": "text/plain", "/LICENZE_TERZI.txt": "text/plain", "/lingue.js": "text/javascript", "/mercati.js": "text/javascript", "/trad/translator.js": "text/javascript",
+STATICI = {"/LICENSE.txt": "text/plain", "/LICENZE_TERZI.txt": "text/plain", "/lingue.js": "text/javascript", "/mercati.js": "text/javascript", "/guida.js": "text/javascript", "/trad/translator.js": "text/javascript",
            "/trad/translator-worker.js": "text/javascript", "/trad/bergamot-translator-worker.js": "text/javascript",
            "/trad/bergamot-translator-worker.wasm": "application/wasm"}
 
@@ -584,6 +639,12 @@ class Gestore(BaseHTTPRequestHandler):
                     return self.rispondi(200, fh.read(), STATICI[u.path] + "; charset=utf-8" * STATICI[u.path].startswith("text/"))
             if u.path == "/api/mercati" and a.get("g") in mercati.GRUPPI:
                 return self.rispondi(200, quotazioni(a["g"]))
+            if u.path == "/api/catalogo":
+                return self.rispondi(200, mercati.catalogo())
+            if u.path == "/api/strumenti":
+                return self.rispondi(200, cerca_strumenti(a["q"][:80]) if a.get("q") else [])
+            if u.path == "/api/strumento" and SIMBOLO.match(a.get("s", "")):
+                return self.rispondi(200, strumento(a["s"]))
             if u.path == "/api/giorno" and a.get("l") in mercati.LISTE:
                 return self.rispondi(200, del_giorno(a["l"]))
             if u.path == "/api/notizie":
