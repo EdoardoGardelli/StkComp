@@ -1,7 +1,3 @@
-- La ricerca trova tutto ciò che ha una quotazione: azioni, ETF, fondi, indici, materie prime, valute e criptovalute
-- Mercati molto più ampi: oltre 180 strumenti divisi in 15 gruppi
-- Se una cosa non ha un prezzo pubblico, come il tungsteno, l'app lo dice e propone le aziende collegate
-- Una breve descrizione compare fermando il cursore su ogni elemento
-- Guida rapida in 6 passaggi
-- Aggiornamenti firmati: l'app installa solo le versioni approvate dal creatore
-- 156 temi di ricerca
+- Titoli di Stato di oltre 40 Paesi: rendimento a 10 anni, con grafico
+- Ricerca di circa 31.000 obbligazioni per nome, ISIN, Paese, scadenza o cedola: BTP, BOT, CCT, Bund, OAT e obbligazioni di banche e aziende
+- Un pulsante apre nel browser il prezzo di ogni obbligazione

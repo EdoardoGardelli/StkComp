@@ -25,6 +25,7 @@ import mercati
 import notizie
 import sec
 import settori
+import titolistato
 import temi
 import trad
 from versione import VERSIONE
@@ -524,6 +525,19 @@ def quotazioni(gruppo):
     return con_cache(("mer", gruppo), 240, f)
 
 
+def stati():
+    """Rendimenti dei titoli di Stato: la Riksbank accetta poche richieste al minuto, quindi le serie giornaliere arrivano in piu' giri."""
+    v = _cache.get("stati")
+    if v and time.time() - v[0] < (70 if v[1][1] else 3 * 3600):
+        return v[1][0]
+    try:
+        r = titolistato.rendimenti()
+    except Exception as e:
+        raise Errore("I rendimenti dei titoli di Stato non sono disponibili ora ({0}).", 502, type(e).__name__)
+    _cache["stati"] = (time.time(), r)
+    return r[0]
+
+
 def strumento(s):
     """Prezzi dell'ultimo anno di un solo strumento, per la schermata dei mercati."""
     def f():
@@ -643,7 +657,9 @@ class Gestore(BaseHTTPRequestHandler):
                 with open(os.path.join(QUI, *u.path[1:].split("/")), "rb") as fh:
                     return self.rispondi(200, fh.read(), STATICI[u.path] + "; charset=utf-8" * STATICI[u.path].startswith("text/"))
             if u.path == "/api/mercati" and a.get("g") in mercati.GRUPPI:
-                return self.rispondi(200, quotazioni(a["g"]))
+                return self.rispondi(200, stati() if a["g"] == "stati" else quotazioni(a["g"]))
+            if u.path == "/api/obbligazioni":
+                return self.rispondi(200, titolistato.cerca(a["q"][:80]) if a.get("q") else {"stato": "pronto", "n": 0, "voci": []})
             if u.path == "/api/catalogo":
                 return self.rispondi(200, mercati.catalogo())
             if u.path == "/api/strumenti":

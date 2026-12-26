@@ -8,7 +8,7 @@ Al primo avvio Windows può mostrare "PC protetto da Windows", perché il progra
 
 ## Dati e privacy
 
-- I dati vengono da Yahoo Finance (fonte non ufficiale), dalla SEC e dai feed pubblici dei giornali: possono essere in ritardo o incompleti. I punteggi descrivono il passato e **non sono una consulenza finanziaria**.
+- I dati vengono da Yahoo Finance (fonte non ufficiale), dalla SEC, dall'OCSE, dalla Banca centrale europea, dalla Sveriges Riksbank e dai feed pubblici dei giornali: possono essere in ritardo o incompleti. I punteggi descrivono il passato e **non sono una consulenza finanziaria**.
 - Titoli, pesi e impostazioni restano sul tuo PC. Le foto vengono lette sul PC.
 - L'app chiede a GitHub se esiste una versione nuova.
 - Se ti iscrivi agli avvisi, il tuo indirizzo arriva solo al creatore e serve solo per quelli. Puoi cancellarti quando vuoi.

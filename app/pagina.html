@@ -24,7 +24,7 @@ p{margin:0}
 #top{position:relative;z-index:30;flex:none;display:grid;grid-template-columns:auto auto minmax(180px,760px) auto;justify-content:space-between;gap:0 22px;padding:0 24px 0 0;align-items:center;height:64px;background:var(--sup);border-bottom:1px solid var(--bordo)}
 #top h1{padding-left:18px}
 #cerca{position:relative}
-#cat,#alt{display:grid;gap:6px} #cat:empty,#alt:empty,#ris:empty{display:none}
+#cat,#alt,#obb{display:grid;gap:6px} .ob a{font-size:13px;white-space:nowrap} #cat:empty,#alt:empty,#obb:empty,#ris:empty{display:none}
 #aiuto{width:34px;height:34px;padding:0;border-radius:50%;font-weight:600;flex:none}
 #dida{position:fixed;inset:auto;margin:0;border:0;max-width:min(300px,calc(100vw - 16px));background:var(--t1);color:var(--sup);font-size:13px;line-height:1.4;padding:8px 11px;border-radius:8px;pointer-events:none;overflow-wrap:anywhere} #dida .capo{font-weight:600}
 #guida{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;border:0;padding:0;margin:0;background:none;overflow:hidden} #guida::backdrop{background:none} #guida .luce{position:absolute;border-radius:12px;box-shadow:0 0 0 200vmax rgba(20,12,50,.62);outline:2px solid #ffc9a8;transition:all .22s} #guida .scheda{position:absolute;width:min(360px,calc(100vw - 16px));background:var(--sup);color:var(--t1);border-radius:12px;padding:18px 20px;transition:left .22s,top .22s} #guida h2{font-size:19px;margin:2px 0 6px} #guida p{line-height:1.5} #guida .fine{margin-top:16px} @media(prefers-reduced-motion:reduce){#guida .luce,#guida .scheda{transition:none}}
@@ -153,7 +153,7 @@ a{color:var(--acc)}
   <div id="cerca"><label class="sr" for="q">Cerca un'azienda o un settore</label>
     <div id="barra"><input type="search" id="q" placeholder="Cerca di tutto: Ferrari, semiconduttori, oro, Bitcoin, ETF" autocomplete="off">
       <button id="foto" aria-label="Aggiungi i titoli da una foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.500 7H7l1.600-2.500h6.800L17 7h2.500A1.500 1.500 0 0 1 21 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500z"/><circle cx="12" cy="12.800" r="3.600"/></svg></button><input type="file" id="file" accept="image/*,.heic,.heif" hidden></div>
-    <div id="pannello" hidden><div id="aree" class="fila"></div><div id="merc" class="fila" hidden></div><div id="cat"></div><div id="ris" aria-live="polite"></div><div id="alt"></div></div></div>
+    <div id="pannello" hidden><div id="aree" class="fila"></div><div id="merc" class="fila" hidden></div><div id="cat"></div><div id="obb"></div><div id="ris" aria-live="polite"></div><div id="alt"></div></div></div>
   <div id="destra"><button id="aiuto" aria-label="Guida rapida">?</button><button id="nuova" class="pieno" hidden></button>
   <button id="lang" aria-label="Cambia lingua"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9S9 6 12 3z"/></svg><span></span></button></div>
 </header>
@@ -180,7 +180,7 @@ a{color:var(--acc)}
   <details id="info"><summary>Informazioni su StkComp</summary>
     <p>StkComp confronta fino a 10 titoli di borsa. Cerca un'azienda o un settore, oppure carica una foto, e trascina i titoli nel menu.</p>
     <p>Il grafico mostra gli andamenti; sotto trovi rendimenti, classifica, attività e bilanci. Nella seconda schermata ci sono mercati e notizie.</p>
-    <p>I dati vengono da Yahoo Finance, dalla SEC e dai giornali online: possono essere in ritardo o incompleti. I punteggi non sono una consulenza finanziaria.</p>
+    <p>I dati vengono da Yahoo Finance, SEC, OCSE, Banca centrale europea, Sveriges Riksbank e giornali online: possono essere in ritardo o incompleti. I punteggi non sono una consulenza finanziaria.</p>
     <p id="guida-riga"><button id="guida-info">Guida rapida</button></p>
     <h3>Creatore</h3><p><span>Edoardo Gardelli</span><br><span>Realizzata con l'aiuto di Claude</span></p>
     <h3>Licenza</h3><p>Software libero con licenza GNU GPL v3: puoi usarlo, modificarlo e ridistribuirlo alle stesse condizioni. È fornito senza alcuna garanzia.</p>

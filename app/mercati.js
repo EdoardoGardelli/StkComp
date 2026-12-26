@@ -8,16 +8,18 @@ const apertiG=new Set(mem.get("ct-mgr",["indici","metalli","energia"]));
 const PM=[["5g","5 g"],["1m","1 m"],["6m","6 m"],["ytd","Inizio anno"],["1a","1 anno"]];
 const Q={},err={};let sel=mem.get("ct-msel",["FTSEMIB.MI","^GSPC","GC=F"]),perM=mem.get("ct-mper","6m"),giorno="rialzi",liste={},ultimo=0,timerM;
 if(!Array.isArray(sel))sel=[];const posti={};
-const tutti=()=>[...(Q.miei||[]),...GR.flatMap(([g])=>Q[g]||[])],tasso=x=>(Q.tassi||[]).includes(x),nome=x=>L(x.nome)+((Q.futures||[]).includes(x)?" fut.":(Q.etftemi||[]).includes(x)?" ETF":"");
+/* i nomi dei Paesi arrivano come "paese:IT" e si scrivono nella lingua della pagina */
+const PAESE=(c,l)=>{try{return new Intl.DisplayNames([l||LOC()],{type:"region"}).of(c)||c}catch{return c}},NM=n=>n.startsWith("paese:")?PAESE(n.slice(6)):L(n);
+const tutti=()=>[...(Q.miei||[]),...GR.flatMap(([g])=>Q[g]||[])],tasso=x=>(Q.tassi||[]).includes(x)||(Q.stati||[]).includes(x),nome=x=>NM(x.nome)+((Q.stati||[]).includes(x)?" "+L("10 anni"):"")+((Q.futures||[]).includes(x)?" fut.":(Q.etftemi||[]).includes(x)?" ETF":"");
 const posto=s=>{if(!posti[s]){const o=new Set(sel.filter(k=>k!=s).map(k=>posti[k]));let n=1;while(o.has(n))n++;posti[s]=n}return posti[s]};
 /* i periodi usano le stesse regole del confronto titoli: 5 g = 5 sedute, gli altri = mesi di calendario */
-const taglio=(x,p)=>tratto(x,p);
+const taglio=(x,p)=>x.mese?Math.max(0,x.c.length-({ytd:new Date(x.d.at(-1)).getMonth()+2,"1a":13}[p]||7)):tratto(x,p);  // medie mensili: almeno 6 mesi
 function mini(x){const i=taglio(x,perM),c=x.c.slice(i);if(c.length<2)return"";const a=Math.min(...c),b=Math.max(...c)-a||1,W=140;
   return`<svg viewBox="0 0 ${W} 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${c.map((v,j)=>`${(j/(c.length-1)*W).toFixed(1)},${(28-(v-a)/b*26).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--${c.at(-1)>=c[0]?"su":"giu"})" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
 const valore=(x,g)=>tasso(x)?nf(x.c.at(-1),2)+"%":nf(x.c.at(-1),g=="valute"&&x.c.at(-1)<20?4:2);
 const varia=x=>{const a=x.c.at(-1),b=x.c.at(-2);return tasso(x)?{v:a-b,t:L("{0} pb",(a>b?"+":a<b?"−":"")+nf(Math.abs(a-b)*100,1))}:{v:a-b,t:perc((a/b-1)*100,2)}};
 const tessera=(x,g)=>{const v=varia(x),on=sel.includes(x.s);
-   return`<button class="qm" data-s="${esc(x.s)}" aria-pressed="${on}" data-t="${esc(L("Ultimo dato: {0}",data(x.d.at(-1))))}"><span class="n">${on?`<span class="pt" style="background:var(--s${posto(x.s)})"></span>`:""}${esc(g=="miei"?x.nome:L(x.nome))}</span><b>${valore(x,g)}</b><span class="v ${cls(v.v)}">${v.t}</span>${mini(x)}</button>`};
+   return`<button class="qm" data-s="${esc(x.s)}" aria-pressed="${on}" data-t="${esc(x.mese?L("Media mensile: {0}",new Date(x.d.at(-1)+"T12:00").toLocaleDateString(LOC(),{month:"long",year:"numeric"})):L("Ultimo dato: {0}",data(x.d.at(-1))))}"><span class="n">${on?`<span class="pt" style="background:var(--s${posto(x.s)})"></span>`:""}${esc(g=="miei"?x.nome:NM(x.nome))}</span><b>${valore(x,g)}</b><span class="v ${cls(v.v)}">${v.t}</span>${mini(x)}</button>`};
 const serve=g=>apertiG.has(g)||(CATAL.size&&[...sel].some(s=>CATAL.get(s)?.g==g));
 function griglie(){$("#gruppi").innerHTML=(miei.length?`<div><h2 data-h="g-miei">${L("Scelti da te")}</h2><div class="quot">${(Q.miei||[]).map(x=>tessera(x,"miei")).join("")||`<p class="tenue">${err.miei?esc(err.miei):L("Carico…")}</p>`}</div></div>`:"")+
   GR.map(([g,n,q])=>`<details class="mg" data-g="${g}" ${apertiG.has(g)?"open":""}><summary data-h="g-${g}"><h2>${L(n)}</h2> <span class="tenue">${q}</span></summary>${!apertiG.has(g)?"":Q[g]?`<div class="quot">${Q[g].map(x=>tessera(x,g)).join("")}</div>`:`<p class="tenue">${err[g]?esc(err[g]):L("Carico…")}</p>`}</details>`).join("")}
@@ -25,13 +27,13 @@ async function caricaG(g){try{Q[g]=await api("/api/mercati?g="+g);delete err[g]}
 async function caricaMiei(){const v=[];delete err.miei;await Promise.all(miei.map(async m=>{try{v.push({...await api("/api/strumento?s="+encodeURIComponent(m.s)),nome:m.nome})}catch(e){err.miei=e.message}}));
   Q.miei=miei.map(m=>v.find(x=>x.s==m.s)).filter(Boolean)}
 const catalogo=api("/api/catalogo").then(l=>{GR=l.map(x=>[x.g,x.titolo,x.voci.length]);for(const x of l)for(const v of x.voci)CATAL.set(v.s,{...v,g:x.g,titolo:x.titolo})}).catch(()=>{});
-function grafico(){tabs("#mper",PM,perM);const X=tutti(),S=sel.map(s=>X.find(x=>x.s==s)).filter(Boolean).map(x=>{const i=taglio(x,perM);
+function grafico(){tabs("#mper",PM,perM);const X=tutti(),S=sel.map(s=>X.find(x=>x.s==s)).filter(x=>x&&!(x.mese&&(perM=="5g"||perM=="1m"))).map(x=>{const i=taglio(x,perM);
    return{t:{s:nome(x),posto:posto(x.s),dati:{valuta:tasso(x)?"%":""}},pts:x.c.slice(i).map((v,j)=>({x:+new Date(x.d[i+j]+"T12:00"),y:(v/x.c[i]-1)*100,q:x.d[i+j],v}))}});
-  linee($("#mg"),S,perM=="5g"?"1m":perM,[],sel.length?L("Carico…"):L("Scegli almeno un riquadro qui sotto."))}
+  linee($("#mg"),S,perM=="5g"?"1m":perM,[],sel.length?X.some(x=>x.mese&&sel.includes(x.s))?L("Questi rendimenti sono medie mensili: scegli un periodo da 6 mesi in su."):L("Carico…"):L("Scegli almeno un riquadro qui sotto."));nota()}
 function delGiorno(){tabs("#tgiorno",[["rialzi","Rialzi"],["ribassi","Ribassi"],["scambi","Più scambiati"]],giorno);const l=liste[giorno];
   $("#giorno").innerHTML=!l?`<p class="tenue">${L("Carico…")}</p>`:l.err?`<p class="tenue">${esc(l.err)}</p>`:l.map((x,i)=>`<div class="res"><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc(x.s)}</span></div><div class="n pic">${x.prezzo==null?"":nf(x.prezzo,2)+" $"}<br><span class="${cls(x.var)}">${perc(x.var,2)}</span></div><button data-g="${i}" ${titoli.some(t=>t.s==x.s)?"disabled":""} aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}" >${titoli.some(t=>t.s==x.s)?"✓":"+"}</button></div>`).join("")}
 async function prendiLista(k){try{liste[k]=await api("/api/giorno?l="+k)}catch(e){if(!Array.isArray(liste[k]))liste[k]={err:e.message}}if(k==giorno)delGiorno()}
-const nota=()=>$("#mnota").textContent=L("Dati Yahoo Finance, anche in ritardo di 15 minuti o più. I riquadri mostrano la variazione dall'ultima chiusura; per i rendimenti è in punti base (pb).")+(ultimo?" "+L("Aggiornato alle {0}, si aggiorna da solo ogni 5 minuti.",new Date(ultimo).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit"})):"");
+function nota(){$("#mnota").textContent=L("Dati Yahoo Finance, anche in ritardo di 15 minuti o più. I riquadri mostrano la variazione dall'ultima chiusura; per i rendimenti è in punti base (pb).")+(ultimo?" "+L("Aggiornato alle {0}, si aggiorna da solo ogni 5 minuti.",new Date(ultimo).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit"})):"")+(Q.stati?" "+L("Titoli di Stato: rendimenti di OCSE (medie mensili) e Sveriges Riksbank (giornalieri)."):"")}
 async function mercatiTutti(){await catalogo;griglie();if(miei.length){await caricaMiei();griglie();grafico()}for(const[g]of GR)if(serve(g)){await caricaG(g);griglie();grafico()}else delete Q[g];
   await prendiLista(giorno);for(const k in liste)if(k!=giorno)delete liste[k];ultimo=Date.now();nota()}
 const salvaSel=()=>{mem.set("ct-msel",sel);mem.set("ct-mmiei",miei)};
@@ -44,10 +46,11 @@ $("#gruppi").addEventListener("toggle",async e=>{const g=e.target.dataset?.g;if(
 
 /* ---------- ricerca di tutto cio' che e' quotato e non e' un'azione ---------- */
 const nrm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9&^=.]+/g," ").trim();
-const parole=v=>v.pp??=nrm([v.nome,...(DIZ[v.nome]||[]),v.parole,v.s,v.titolo].join(" ")).split(" ");
-const nomiDi=v=>[v.nome,...(DIZ[v.nome]||[])].map(x=>nrm(x).replace(/ (etc|fondo sprott)$/,""));
+const tuttiN=v=>v.nome.startsWith("paese:")?["it","en","es","fr","de"].map(l=>PAESE(v.nome.slice(6),l)):[v.nome,...(DIZ[v.nome]||[])];
+const parole=v=>v.pp??=nrm([...tuttiN(v),v.parole,v.s,v.titolo].join(" ")).split(" ");
+const nomiDi=v=>tuttiN(v).map(x=>nrm(x).replace(/ (etc|fondo sprott)$/,""));
 function nelCatalogo(q){const w=nrm(q).split(" ").filter(Boolean);if(!w.length)return[];const o=[];
-  for(const v of CATAL.values()){const p=parole(v);if(!w.every(x=>p.some(y=>x.length<3?y==x:y.startsWith(x)||x.length>4&&y.length>3&&y.startsWith(x.slice(0,-1)))))continue;
+  for(const v of CATAL.values()){const p=parole(v);if(!w.every(x=>p.some(y=>x.length<3?y==x:y.startsWith(x)||x.length>4&&y.length>3&&(y.startsWith(x.slice(0,-1))||v.s.startsWith("TS:")&&x.startsWith(y)))))continue;
     const n=nomiDi(v),t=w.join(" ");o.push([n.includes(t)||nrm(v.s)==t?0:n.some(x=>x.startsWith(t))||nrm(v.parole).startsWith(t)?1:2,v])}
   return o.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 /* cose senza un prezzo quotato su Yahoo: si dice perche' e si propone il tema con le aziende */
@@ -57,24 +60,40 @@ const SENZA=[[/^(tungst|wolfram|volfram)/,"tungsteno"],[/^(cobalt|kobalt)/,"nich
 const OBBL=/^(btp|bot|cct|bund|oat|bono|bonos|bond|obbligazion|obligacion|obligation|anleihe)|^(it|xs|de|fr|es|us|eu)\d[a-z0-9]{9}$/;
 const TIPO={ETF:"ETF",Fondo:"Fondo",Indice:"Indice",Future:"Future",Valuta:"Valuta",Criptovaluta:"Criptovaluta"};
 let trovati=[];
-const rigaS=x=>{const i=trovati.push(x)-1,gia=titoli.some(t=>t.s==x.s);return`<div class="res str"><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc([x.s,x.tipo?L(TIPO[x.tipo]):L(x.titolo),x.borsa].filter(Boolean).join(" · "))}</span></div><button data-ved="${i}">${L("Andamento")}</button><button data-conf="${i}" ${gia?"disabled":""} aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}">${gia?"✓":"+"}</button></div>`};
-const daCat=v=>({s:v.s,nome:L(v.nome),titolo:v.titolo,cat:true});
+const rigaS=x=>{const i=trovati.push(x)-1,gia=titoli.some(t=>t.s==x.s);return`<div class="res str"><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc([x.s.startsWith("TS:")?"":x.s,x.tipo?L(TIPO[x.tipo]):L(x.titolo),x.borsa].filter(Boolean).join(" · "))}</span></div><button data-ved="${i}">${L("Andamento")}</button>${x.s.startsWith("TS:")?"":`<button data-conf="${i}" ${gia?"disabled":""} aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}">${gia?"✓":"+"}</button>`}</div>`};
+const daCat=v=>({s:v.s,nome:v.s.startsWith("TS:")?`${NM(v.nome)}: ${L("titoli di Stato a 10 anni")}`:L(v.nome),titolo:v.titolo,cat:true});
 /* due riquadri: sopra le aziende il catalogo, sotto gli strumenti trovati su Yahoo. Rende quanti risultati ha mostrato */
-window.cercaStrumenti=async(q,vale)=>{trovati=[];const A=$("#cat"),B=$("#alt");A.innerHTML=B.innerHTML="";await catalogo;if(!vale())return 0;
-  let c=nelCatalogo(q);const w=nrm(q).split(" "),nota=[];
+window.cercaStrumenti=async(q,vale)=>{trovati=[];const A=$("#cat"),B=$("#alt");A.innerHTML=B.innerHTML=$("#obb").innerHTML="";await catalogo;if(!vale())return 0;
+  const w=nrm(q).split(" "),nota=[];
+  // per "btp 2035 4,15%" il catalogo cerca solo "btp": anno e cedola servono alle singole obbligazioni
+  let c=nelCatalogo(w.some(x=>OBBL.test(x)||/^(titol|stato|state|govern|staat|etat|estado)/.test(x))?q.replace(/\b(20|21)\d\d\b|\d+([.,]\d+)?\s*%|\d+[.,]\d+/g," "):q);
+  if(w.some(x=>OBBL.test(x)))c=[...c.filter(v=>v.s.startsWith("TS:")),...c.filter(v=>!v.s.startsWith("TS:"))];
   if(c.some(v=>v.s=="TUG=F")){let ok=false;try{await api("/api/strumento?s=TUG%3DF");ok=true}catch{}if(!vale())return 0;if(!ok)c=c.filter(v=>v.s!="TUG=F")}
   const sz=c.length&&nomiDi(c[0]).includes(nrm(q))?null:SENZA.find(([r])=>w.some(x=>r.test(x)));
   if(sz)nota.push(`<p class="pic nq">${esc(sz[1]=="tungsteno"?L("Il tungsteno ha un future in borsa solo da dicembre 2026 e Yahoo Finance non ne fornisce ancora il prezzo. Puoi seguire le aziende che lo producono o lo usano."):L("Per \"{0}\" Yahoo Finance non fornisce un prezzo quotato. Puoi seguire le aziende collegate.",q))} <button class="pill" data-tema="t:${sz[1]}">${esc(NOME("t:"+sz[1]))}</button></p>`);
   let obbl=w.some(x=>OBBL.test(x));
   if(obbl&&w.length==1&&/\d/.test(w[0])){try{obbl=!(await api("/api/cerca?q="+encodeURIComponent(q))).length}catch{}if(!vale())return 0} // un ISIN puo' essere di un'azione
-  if(obbl&&!c.length)c=nelCatalogo("obbligazioni").filter(v=>/^Obbl|^Titoli di Stato/.test(v.nome));
-  if(obbl)nota.push(`<p class="pic nq">${L("Yahoo Finance non fornisce i prezzi delle singole obbligazioni. Puoi seguire gli ETF che ne raccolgono molte.")}</p>`);
-  A.innerHTML=nota.join("")+(c.length?`<span class="pic tenue">${L("Mercati, materie prime e valute")}</span>`+c.slice(0,8).map(v=>rigaS(daCat(v))).join(""):"");
+  if(obbl&&!c.length&&!(w.length==1&&/\d/.test(w[0])))c=nelCatalogo("obbligazioni").filter(v=>/^Obbl|^Titoli di Stato/.test(v.nome));
+  A.innerHTML=nota.join("")+(c.length?`<span class="pic tenue">${L("Mercati, materie prime e valute")}</span>`+c.slice(0,8).map(v=>rigaS(daCat(v))).join("")+(c.length>8?`<button data-tutticat="1">${L("Mostra altre {0}",c.length-8)}</button>`:""):"");
+  const tc=A.querySelector("[data-tutticat]");if(tc)tc.onclick=()=>{tc.insertAdjacentHTML("beforebegin",c.slice(8).map(v=>rigaS(daCat(v))).join(""));tc.remove()};
+  const nob=await obbligazioni(q,vale);if(!vale())return 0;
   let y=[];try{y=await api("/api/strumenti?q="+encodeURIComponent(q))}catch{}if(!vale())return 0;
-  const noti=new Set(c.slice(0,8).map(v=>v.s));y=y.filter(x=>!noti.has(x.s));
+  const noti=new Set(c.map(v=>v.s));y=y.filter(x=>!noti.has(x.s));
   if(y.length){const n=8,tab=k=>{B.innerHTML=`<span class="pic tenue">${L("ETF, fondi, indici, futures, valute e cripto")}</span>`+y.slice(0,k).map(rigaS).join("")+(y.length>k?`<button data-piu="1">${L("Mostra altre {0}",y.length-k)}</button>`:"");const b=B.querySelector("[data-piu]");if(b)b.onclick=()=>tab(99)};tab(n)}
-  return c.length+y.length+nota.length};
-window.svuotaStrumenti=()=>{$("#cat").innerHTML=$("#alt").innerHTML=""};
+  return c.length+y.length+nota.length+nob};
+/* singole obbligazioni: elenco della BCE. Il prezzo si apre nel browser, perche' le borse non ne permettono la lettura automatica */
+const BORSE={IT:"Borsa Italiana",ES:"BME",FR:"Euronext",BE:"Euronext",NL:"Euronext",PT:"Euronext",IE:"Euronext"};
+const pct=(v,m)=>nf(v,Math.max(m,(String(+v.toFixed(3)).split(".")[1]||"").length));
+const rigaO=x=>{const ced=x.var?L("cedola variabile"):x.ced?L("cedola {0}%",pct(x.ced,0)):L("senza cedola"),n=x.stato?x.sigla||`${L("Titolo di Stato")} ${x.paese?PAESE(x.paese):""}`:x.nome;
+  return`<div class="res str ob"><div><b data-t="${esc(x.nome)}">${esc(n)}${x.ced&&!x.var?" "+pct(x.ced,2)+"%":""} ${x.scad.slice(0,4)}</b><span class="pic tenue">${esc([L("scade il {0}",data(x.scad)),ced,x.val,x.isin].join(" · "))}</span></div><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(x.isin+" "+(x.stato&&BORSE[x.paese]||(x.isin.startsWith("IT")?"Borsa Italiana":"Börse Frankfurt")))}">${L("Vedi il prezzo")}</a></div>`};
+async function obbligazioni(q,vale){const O=$("#obb");let r;
+  for(let i=0;i<20;i++){try{r=await api("/api/obbligazioni?q="+encodeURIComponent(q))}catch{return 0}if(!vale())return 0;if(r.stato!="scarico")break;
+    if(OBBL.test(nrm(q).split(" ")[0])||i>2)O.innerHTML=`<span class="pic tenue">${L("Scarico l'elenco delle obbligazioni dalla BCE…")}</span>`;await new Promise(f=>setTimeout(f,700));if(!vale())return 0}
+  if(r.stato=="errore"&&nrm(q).split(" ").some(x=>OBBL.test(x))){O.innerHTML=`<p class="pic nq">${L("L'elenco delle obbligazioni della BCE non è disponibile ora. Riprova tra poco.")}</p>`;return 1}
+  if(!r.n){O.innerHTML="";return 0}
+  const tab=k=>{O.innerHTML=`<span class="pic tenue">${L("Obbligazioni: {0}",nf(r.n,0))} · ${L("fonte BCE, {0}. L'elenco non è completo e non contiene prezzi.",data(r.data))}</span>`+r.voci.slice(0,k).map(rigaO).join("")+(r.voci.length>k?`<button data-piu="1">${L("Mostra altre {0}",r.voci.length-k)}</button>`:r.n>r.voci.length?`<span class="pic tenue">${L("Per vedere le altre aggiungi l'anno di scadenza o la cedola, per esempio: BTP 2035.")}</span>`:"");
+    const b=O.querySelector("[data-piu]");if(b)b.onclick=()=>tab(80)};tab(6);return r.n}
+window.svuotaStrumenti=()=>{$("#cat").innerHTML=$("#obb").innerHTML=$("#alt").innerHTML=""};
 $("#pannello").addEventListener("click",e=>{const v=e.target.dataset?.ved,k=e.target.dataset?.conf,t=e.target.dataset?.tema;
   if(t){svuotaStrumenti();$("#aree").innerHTML=`<button class="nudo" data-tutti-temi="1">‹ ${L("Tutti i temi e settori")}</button>`;apriArea(t)}
   if(k!=null){const x=trovati[k];aggiungi({s:x.s,nome:x.nome});e.target.disabled=true;e.target.textContent="✓"}

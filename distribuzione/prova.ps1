@@ -29,6 +29,11 @@ foreach ($g in 'indici','metalli','energia','agricoli','valute','cripto','tassi'
 foreach ($q in 'MSCI World','oro','btp','LVMH','cardano','fondo pimco','argento','EUR/PEN','tungsteno','nasdaq','XS2') {
   try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/strumenti?q=$([uri]::EscapeDataString($q))" -TimeoutSec 60; "$q`: $($r.Count) -> $((($r | Select-Object -First 4) | ForEach-Object { "$($_.s) [$($_.tipo)]" }) -join ', ')" } catch { "$q`: $($_.ErrorDetails.Message)" }
 }
+foreach ($n in 1..2) { try { $r = Invoke-RestMethod 'http://127.0.0.1:8766/api/mercati?g=stati' -TimeoutSec 90; "stati: $($r.Count) Paesi -> giornalieri $(($r | Where-Object { -not $_.mese }).Count); $((($r | Where-Object { $_.s -in 'TS:IT','TS:DE','TS:US','TS:EA' }) | ForEach-Object { "$($_.s) $($_.c[-1]) $($_.d[-1])" }) -join ', ')" } catch { "stati: $($_.ErrorDetails.Message)" }; if ($n -eq 1) { Start-Sleep 75 } }
+foreach ($q in 'btp','btp 2035','bund','oat 2032','spagna 2030','eni','enel 2030','IT0005582421','btp 4,15%') {
+  foreach ($n in 1..30) { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/obbligazioni?q=$([uri]::EscapeDataString($q))" -TimeoutSec 60; if ($r.stato -ne 'scarico') { break }; Start-Sleep 1 }
+  "obbligazioni $q`: $($r.stato) $($r.data) -> $($r.n) trovate: $((($r.voci | Select-Object -First 3) | ForEach-Object { "$($_.isin) $($_.sigla) $($_.ced) $($_.scad)" }) -join '; ')"
+}
 foreach ($x in 'IWDA.AS','TUG=F') { try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/strumento?s=$([uri]::EscapeDataString($x))" -TimeoutSec 60; "$x`: $($r.d.Count) giorni, $($r.valuta)" } catch { "$x`: $($_.ErrorDetails.Message)" } }
 Set-Content "$dati\segno.txt" 'x'
 Chiudi

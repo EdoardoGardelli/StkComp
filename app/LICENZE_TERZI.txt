@@ -102,3 +102,9 @@ LIBRERIE PYTHON (da PyPI)
   https://github.com/python-websockets/websockets
 - yfinance 1.9.0, Apache Software License
   https://github.com/ranaroussi/yfinance
+
+DATI
+- Rendimenti dei titoli di Stato: OCSE, Financial Market (DF_FINMARK), https://data-explorer.oecd.org
+- Rendimenti giornalieri: Source: Sveriges Riksbank, https://www.riksbank.se
+- Elenco delle obbligazioni: Banca centrale europea, List of eligible marketable assets, https://www.ecb.europa.eu
+  (i dati si possono ottenere gratuitamente dal sito della BCE; StkComp ne mostra una parte e ne deduce il nome d'uso, come BTP o Bund)

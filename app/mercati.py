@@ -1,6 +1,8 @@
 # StkComp. Copyright (C) 2026 Edoardo Gardelli
 # SPDX-License-Identifier: GPL-3.0-only
 """Quotazioni dei principali mercati, dei titoli del giorno e relativi andamenti (Yahoo Finance)."""
+import titolistato
+
 # Un gruppo per riga "@chiave|titolo", poi "simbolo|nome|altre parole per trovarlo". I nomi in italiano li traduce la pagina.
 # I simboli senza dati si saltano: cosi' un future nuovo compare da solo quando Yahoo comincia a fornirlo (TUG=F, tungsteno).
 _T = """
@@ -211,6 +213,14 @@ for _l in _T.strip().splitlines():
     else:
         GRUPPI[_g].append((_r[0], _r[1]))
         PAROLE[_r[0]] = _r[2]
+
+# I rendimenti dei titoli di Stato arrivano da OCSE e Riksbank, non da Yahoo.
+_ordine = list(GRUPPI)
+_ordine.insert(_ordine.index("tassi"), "stati")
+TITOLI["stati"] = "Titoli di Stato nel mondo: rendimento a 10 anni"
+GRUPPI["stati"] = [(s, n) for s, n, _ in titolistato.voci()]
+PAROLE.update({s: p for s, _, p in titolistato.voci()})
+GRUPPI = {g: GRUPPI[g] for g in _ordine}
 
 
 def catalogo():
