@@ -127,6 +127,9 @@ def cerca(q):
 TIPI = {"ETF": "ETF", "MUTUALFUND": "Fondo", "INDEX": "Indice", "FUTURE": "Future", "CURRENCY": "Valuta", "CRYPTOCURRENCY": "Criptovaluta"}
 
 
+GENERICHE = set("fondo fondi fund funds fonds fondos etf etc indice indici index indices future futures prezzo price precio prix preis quotazione valore azioni".split())
+
+
 def cerca_strumenti(q):
     """ETF, fondi, indici, futures, valute e criptovalute che corrispondono al testo, anche in inglese."""
     def nomi(p):
@@ -138,7 +141,9 @@ def cerca_strumenti(q):
         except Errore:
             return []
     ing = settori.in_inglese(q) if len(q) > 3 else None
-    parole = list(dict.fromkeys(x for x in (q, ing) if x))
+    # "fondo pimco", "etf oro": la parola generica non fa parte del nome su Yahoo
+    senza = " ".join(p for p in q.split() if p.lower() not in GENERICHE)
+    parole = list(dict.fromkeys(x for x in (q, ing, senza if senza != q else None) if x))
     out, visti, quanti, errore = [], set(), {}, None
     for fonte in [_yahoo_cerca] + [nomi] * (len(q) > 2):
         for p in parole:
