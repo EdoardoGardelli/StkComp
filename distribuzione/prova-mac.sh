@@ -40,6 +40,18 @@ except r.HTTPError as e:
     t = e.read().decode(); print("foto:", t[:300]); assert "non funziona" not in t
 P
 sleep 6; screencapture -x fuori/schermata.png || echo "niente schermata"
+# Legge il testo della schermata: se la finestra fosse vuota o bloccata non ci sarebbe.
+if [ -f fuori/schermata.png ]; then python - <<'P'
+import logging
+logging.disable(logging.CRITICAL)
+from PIL import Image
+from rapidocr import RapidOCR
+im = Image.open("fuori/schermata.png").convert("RGB"); print("schermata:", im.size)
+if max(im.size) > 2000: im = im.resize((im.width // 2, im.height // 2))
+import numpy as np
+r = RapidOCR()(np.array(im)); print("si legge:", " | ".join(r.txts or [])[:1500])
+P
+fi
 osascript -e 'tell application "System Events" to get {name, size} of windows of process "StkComp"' 2>&1 | head -2 || true
 echo "--- registro"; tail -30 "$dati/registro.txt" || true
 echo x > "$dati/segno.txt"

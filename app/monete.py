@@ -55,7 +55,8 @@ def irregolare(s, liquida=False):
     balla = ((p / p.rolling(11, center=True, min_periods=4).median() - 1).abs() > .012).mean()
     v = p.pct_change().dropna()
     torna = float((v.iloc[1:].to_numpy() * v.iloc[:-1].to_numpy()).mean() / (v.var() or 1))  # vicino a -0,5 se ogni salto si annulla il giorno dopo
-    return (balla > .06 and torna < -.2) or not liquida and .02 < abs(s.iloc[-1] / s.iloc[-11:-1].median() - 1) < .06
+    return (balla > .06 and torna < -.2) or not liquida and (
+        .02 < abs(s.iloc[-1] / s.iloc[-11:-1].median() - 1) < .06 or .012 < abs(s.iloc[-1] / s.iloc[-2] - 1) < .06)
 
 
 def liscia(s):
