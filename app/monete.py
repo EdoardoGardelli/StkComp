@@ -6,12 +6,14 @@ import pandas as pd
 # Codici ISO 4217, prima le monete piu' scambiate. I nomi, nella lingua scelta, li scrive la pagina.
 PRIME = "EUR USD GBP JPY CHF CNY CAD AUD NZD SEK NOK DKK".split()
 CODICI = PRIME + """
-ISK PLN CZK HUF RON RSD MKD ALL BAM MDL UAH BYN RUB TRY GEL AMD AZN KZT UZS KGS TJS TMT ILS JOD LBP SYP IQD IRR KWD BHD QAR SAR AED OMR YER
-EGP LYD TND DZD MAD MRU SDG SSP ETB ERN DJF SOS KES UGX TZS RWF BIF CDF AOA ZMW MWK MZN ZWG ZAR NAD BWP LSL SZL MGA MUR SCR KMF XOF XAF CVE
+ISK PLN CZK HUF RON RSD MKD ALL BAM MDL UAH BYN RUB TRY GEL AMD AZN KZT UZS TJS TMT ILS JOD LBP SYP IQD IRR KWD BHD QAR SAR AED OMR YER
+EGP LYD TND DZD MAD MRU SDG ETB ERN DJF SOS KES UGX TZS RWF BIF CDF AOA ZMW MWK MZN ZAR NAD BWP LSL SZL MGA MUR SCR KMF XOF XAF CVE
 GMD GNF SLE LRD GHS NGN STN INR PKR BDT LKR NPR BTN MVR AFN MMK THB LAK KHR VND IDR MYR SGD BND PHP TWD HKD MOP KRW KPW MNT PGK FJD SBD VUV
 WST TOP XPF CNH MXN GTQ BZD HNL NIO CRC PAB CUP DOP HTG JMD TTD BBD BSD BMD KYD XCD AWG XCG COP VES GYD SRD PEN BOB PYG UYU ARS CLP BRL FKP
 GIP SHP""".split()
-SIMBOLI = [c + "=X" for c in CODICI if c != "USD"]
+SIMBOLI = [c + "=X" for c in CODICI if c not in ("USD", "BTN")]  # il BTN vale sempre una rupia indiana
+# Mercati grandi: qui un movimento del 2-3% in un giorno e' reale.
+LIQUIDE = PRIME + "PLN CZK HUF RON TRY ILS ZAR MXN BRL CLP COP INR KRW SGD HKD THB TWD PHP MYR IDR".split()
 # Cambi fissati ufficialmente: moneta -> (moneta di riferimento, unita' per 1 di quella). Yahoo per queste sbaglia anche del 3%.
 FISSE = {"AED": ("USD", 3.6725), "SAR": ("USD", 3.75), "QAR": ("USD", 3.64), "BHD": ("USD", .376), "OMR": ("USD", .3845), "JOD": ("USD", .709),
          "BSD": ("USD", 1), "BMD": ("USD", 1), "PAB": ("USD", 1), "BBD": ("USD", 2), "BZD": ("USD", 2), "AWG": ("USD", 1.79), "XCG": ("USD", 1.79),
@@ -44,14 +46,16 @@ def feriali(s):
     return s[s.index.dayofweek < 5]
 
 
-def irregolare(s):
+def irregolare(s, liquida=False):
     """Vero se lo storico non e' affidabile: per molte monete poco scambiate le chiusure di Yahoo ballano di qualche punto
     percentuale da un giorno all'altro, oppure stanno tutte un po' sotto al valore attuale."""
     if len(s) < 12:
         return False
     p = s.iloc[-121:-1]
     balla = ((p / p.rolling(11, center=True, min_periods=4).median() - 1).abs() > .012).mean()
-    return balla > .06 or .02 < abs(s.iloc[-1] / s.iloc[-11:-1].median() - 1) < .06
+    v = p.pct_change().dropna()
+    torna = float((v.iloc[1:].to_numpy() * v.iloc[:-1].to_numpy()).mean() / (v.var() or 1))  # vicino a -0,5 se ogni salto si annulla il giorno dopo
+    return (balla > .06 and torna < -.2) or not liquida and .02 < abs(s.iloc[-1] / s.iloc[-11:-1].median() - 1) < .06
 
 
 def liscia(s):
@@ -72,7 +76,7 @@ def tabella(df):
             s = c[k + "=X"].dropna()
             if len(s):
                 s = pulisci(feriali(s))
-                if k not in PRIME and irregolare(s):
+                if k not in PRIME and irregolare(s, k in LIQUIDE):
                     s = liscia(s)
                     s.attrs["incerta"] = True
                 out[k] = s

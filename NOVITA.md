@@ -1,5 +1,5 @@
 - Versione per Mac, con chip Apple o Intel (macOS 14 o successivo)
-- Monete del mondo: oltre 100 monete rispetto a quella che scegli tu
+- Monete del mondo: 151 monete rispetto a quella che scegli tu
 - Il confronto si aggiorna da solo mentre lo guardi
 - Titoli di Stato di oltre 40 Paesi: rendimento a 10 anni, con grafico
 - Ricerca di circa 31.000 obbligazioni per nome, ISIN, Paese, scadenza o cedola: BTP, BOT, CCT, Bund, OAT e obbligazioni di banche e aziende

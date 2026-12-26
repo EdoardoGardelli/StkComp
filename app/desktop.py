@@ -20,6 +20,7 @@ if sys.stderr is None or sys.stdout is None or (sys.platform == "darwin" and get
 if sys.platform == "darwin":  # il Python racchiuso nell'app non trova da solo i certificati per le connessioni sicure
     import certifi
     os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+    sys.OpenCV_REPLACE_SYS_PATH_0 = True  # senza, OpenCV racchiuso nell'app per Mac cerca se stesso nella cartella sbagliata
 
 import subprocess  # noqa: E402
 import threading  # noqa: E402
