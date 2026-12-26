@@ -10,7 +10,7 @@ App per Windows e Mac che confronta fino a 10 titoli di borsa: andamenti, rendim
 | Mac con chip Apple (M1 e successivi), macOS 14 o successivo | **[Scarica per Mac Apple](../../releases/latest/download/StkComp-Mac-AppleSilicon.dmg)** |
 | Mac con processore Intel, macOS 14 o successivo | **[Scarica per Mac Intel](../../releases/latest/download/StkComp-Mac-Intel.dmg)** |
 
-Per sapere quale Mac hai: menu Apple, **Informazioni su questo Mac**. Scarica StkComp solo da questa pagina.
+Per sapere quale Mac hai: menu Apple, **Informazioni su questo Mac**. Se il file per Mac Apple non è ancora disponibile, puoi usare quello per Intel: macOS propone da solo di installare Rosetta, che serve a farlo funzionare. Scarica StkComp solo da questa pagina.
 
 **Windows:** al primo avvio può comparire "PC protetto da Windows", perché il programma non ha una firma digitale a pagamento. Premi **Ulteriori informazioni** e poi **Esegui comunque**.
 

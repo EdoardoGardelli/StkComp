@@ -12,7 +12,7 @@ on:
         description: "Versione di macOS su cui costruire"
         type: choice
         options: ["15", "26"]
-        default: "15"
+        default: "26"
 permissions:
   contents: read
 
@@ -55,7 +55,7 @@ jobs:
           if-no-files-found: error
 
   pubblica:
-    if: inputs.pubblica && github.ref == 'refs/heads/main'
+    if: always() && inputs.pubblica && github.ref == 'refs/heads/main'
     needs: mac
     runs-on: ubuntu-24.04
     permissions:
@@ -76,4 +76,11 @@ jobs:
           v="v$(python3 -c "import sys; sys.path.insert(0, 'app'); import versione; print(versione.VERSIONE)")"
           git fetch -q --tags origin
           git diff --quiet "$v" HEAD -- app || { echo "Il programma e' cambiato dopo la pubblicazione di $v: serve un numero di versione nuovo."; exit 1; }
-          gh release upload "$v" StkComp-Mac-AppleSilicon.dmg StkComp-Mac-Intel.dmg
+          # Ogni file si aggiunge appena e' pronto: se manca un processore basta "Re-run failed jobs". Quelli gia' pubblicati non si toccano.
+          gia=$(gh release view "$v" --json assets --jq '.assets[].name'); n=0
+          for f in StkComp-Mac-AppleSilicon.dmg StkComp-Mac-Intel.dmg; do
+            if [ ! -f "$f" ]; then echo "::warning::$f non e' pronto"
+            elif grep -qx "$f" <<< "$gia"; then echo "$f era gia' pubblicato"; n=$((n+1))
+            else gh release upload "$v" "$f"; n=$((n+1)); fi
+          done
+          [ $n -gt 0 ]
