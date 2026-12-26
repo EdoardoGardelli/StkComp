@@ -94,7 +94,8 @@ jobs:
           architecture: ${{ matrix.architettura }}
       - name: Installa i componenti
         # Solo versioni fisse, solo pacchetti gia' pronti, solo se l'impronta SHA-256 coincide.
-        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r distribuzione/requisiti-mac.txt
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r distribuzione/requisiti-mac.txt
       - name: Crea l'app e il disco
         run: bash distribuzione/mac.sh
       - name: Prova installazione, avvio e aggiornamento
