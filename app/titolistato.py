@@ -183,12 +183,12 @@ def leggi(b):
             raise ValueError("elenco troppo grande")
     righe = [r.split("\t") for r in b.decode("utf-16").splitlines() if r]
     k = {n: i for i, n in enumerate(righe[0])}
-    c = [k[n] for n in ("ISIN_CODE", "ISSUER_NAME", "ISSUER_RESIDENCE", "ISSUER_GROUP", "DENOMINATION", "ISSUANCE_DATE", "MATURITY_DATE", "COUPON_RATE (%)", "COUPON_DEFINITION")]
+    c = [k[n] for n in ("ISIN_CODE", "ISSUER_NAME", "ISSUER_RESIDENCE", "ISSUER_GROUP", "DENOMINATION", "ISSUANCE_DATE", "MATURITY_DATE", "COUPON_RATE (%)", "COUPON_DEFINITION", "TYPE")]
     out = []
     for r in righe[1:]:
         if len(r) != len(k):
             continue
-        isin, nome, res, gruppo, val, emis, scad, ced, tipo = (r[i].strip() for i in c)
+        isin, nome, res, gruppo, val, emis, scad, ced, tipo, forma = (r[i].strip() for i in c)
         if not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}\d", isin) or len(scad) < 10:
             continue
         emis, scad = _giorno(emis) if len(emis) >= 10 else "", _giorno(scad)
@@ -200,7 +200,8 @@ def leggi(b):
             ced = None
         nome = re.sub(r"^central government:\s*", "", nome, flags=re.I)
         out.append({"isin": isin, "nome": nome, "paese": paese, "stato": stato, "val": val, "scad": scad, "ced": ced, "var": tipo == "CD2",
-                    "sigla": _sigla(paese, tipo, anni) if stato else "", "parole": _norm(nome).split()})
+                    "sigla": _sigla(paese, tipo, anni) if stato and isin[:2] == paese and forma != "AT02" else ""  # i titoli XS o emessi con programmi MTN non sono BTP, Bund...
+                   , "parole": _norm(nome).split()})
     if len(out) < 1000:
         raise ValueError("elenco incompleto")
     return out
