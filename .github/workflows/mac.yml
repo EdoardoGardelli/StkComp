@@ -1,0 +1,79 @@
+# Costruisce StkComp per Mac (chip Apple e Intel), lo prova e, con la spunta "pubblica", lo aggiunge alla versione gia' pubblicata per Windows.
+# Si avvia a mano da Actions > StkComp per Mac > Run workflow. Se GitHub non ha Mac liberi annulla dopo 15 minuti: basta premere "Re-run failed jobs".
+name: StkComp per Mac
+on:
+  workflow_dispatch:
+    inputs:
+      pubblica:
+        description: "Aggiungi i file per Mac alla versione pubblicata, se le prove passano"
+        type: boolean
+        default: false
+      sistema:
+        description: "Versione di macOS su cui costruire"
+        type: choice
+        options: ["15", "26"]
+        default: "15"
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        processore: [AppleSilicon, Intel]
+    runs-on: macos-${{ inputs.sistema }}${{ matrix.processore == 'Intel' && '-intel' || '' }}
+    timeout-minutes: 60
+    env:
+      DMG: StkComp-Mac-${{ matrix.processore }}.dmg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+          architecture: ${{ matrix.processore == 'Intel' && 'x64' || 'arm64' }}
+      - name: Installa i componenti
+        # Solo versioni fisse, solo pacchetti gia' pronti, solo se l'impronta SHA-256 coincide.
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r distribuzione/requisiti-mac.txt
+      - name: Crea l'app e il disco
+        run: bash distribuzione/mac.sh
+      - name: Prova installazione, avvio e aggiornamento
+        run: bash distribuzione/prova-mac.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: Schermate-${{ matrix.processore }}-${{ inputs.sistema }}
+          path: fuori/*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: StkComp-Mac-${{ matrix.processore }}
+          path: fuori/StkComp-Mac-${{ matrix.processore }}.dmg
+          if-no-files-found: error
+
+  pubblica:
+    if: inputs.pubblica && github.ref == 'refs/heads/main'
+    needs: mac
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: StkComp-Mac-*
+          merge-multiple: true
+      - name: Aggiungi alla versione pubblicata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(python3 -c "import sys; sys.path.insert(0, 'app'); import versione; print(versione.VERSIONE)")"
+          git fetch -q --tags origin
+          git diff --quiet "$v" HEAD -- app || { echo "Il programma e' cambiato dopo la pubblicazione di $v: serve un numero di versione nuovo."; exit 1; }
+          gh release upload "$v" StkComp-Mac-AppleSilicon.dmg StkComp-Mac-Intel.dmg

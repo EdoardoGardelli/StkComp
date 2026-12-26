@@ -1,4 +1,4 @@
-# Costruisce StkComp per Windows e per Mac, lo prova e lo pubblica.
+# Costruisce StkComp-Setup.exe, lo prova su Windows e lo pubblica. La versione per Mac la aggiunge mac.yml.
 # Si avvia a mano da Actions > Pubblica StkComp > Run workflow. Senza la spunta "pubblica" costruisce e prova soltanto.
 # Parte anche quando si crea un'etichetta come v7.0.
 name: Pubblica StkComp
@@ -74,47 +74,9 @@ jobs:
           path: fuori/StkComp-Setup.exe
           if-no-files-found: error
 
-  mac:
-    strategy:
-      matrix:
-        include:
-          - { macchina: macos-15, processore: AppleSilicon, architettura: arm64 }
-          - { macchina: macos-15-intel, processore: Intel, architettura: x64 }
-    runs-on: ${{ matrix.macchina }}
-    timeout-minutes: 60
-    env:
-      DMG: StkComp-Mac-${{ matrix.processore }}.dmg
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: "3.13"
-          architecture: ${{ matrix.architettura }}
-      - name: Installa i componenti
-        # Solo versioni fisse, solo pacchetti gia' pronti, solo se l'impronta SHA-256 coincide.
-        run: |
-          python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r distribuzione/requisiti-mac.txt
-      - name: Crea l'app e il disco
-        run: bash distribuzione/mac.sh
-      - name: Prova installazione, avvio e aggiornamento
-        run: bash distribuzione/prova-mac.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: Schermata-${{ matrix.processore }}
-          path: fuori/*.png
-          if-no-files-found: warn
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: StkComp-Mac-${{ matrix.processore }}
-          path: fuori/${{ env.DMG }}
-          if-no-files-found: error
-
   pubblica:
     if: github.ref_type == 'tag' || (inputs.pubblica && github.ref == 'refs/heads/main')
-    needs: [costruisci, mac]
+    needs: costruisci
     runs-on: ubuntu-24.04
     env:
       VERSIONE: ${{ needs.costruisci.outputs.versione }}
@@ -126,9 +88,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: StkComp-*
-          merge-multiple: true
+          name: StkComp-Setup
       - name: Pubblica la versione
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$VERSIONE" StkComp-Setup.exe StkComp-Mac-AppleSilicon.dmg StkComp-Mac-Intel.dmg --target "$GITHUB_SHA" --title "StkComp $VERSIONE" --notes-file NOVITA.md
+        run: gh release create "v$VERSIONE" StkComp-Setup.exe --target "$GITHUB_SHA" --title "StkComp $VERSIONE" --notes-file NOVITA.md

@@ -12,6 +12,13 @@ GMD GNF SLE LRD GHS NGN STN INR PKR BDT LKR NPR BTN MVR AFN MMK THB LAK KHR VND 
 WST TOP XPF CNH MXN GTQ BZD HNL NIO CRC PAB CUP DOP HTG JMD TTD BBD BSD BMD KYD XCD AWG XCG COP VES GYD SRD PEN BOB PYG UYU ARS CLP BRL FKP
 GIP SHP""".split()
 SIMBOLI = [c + "=X" for c in CODICI if c != "USD"]
+# Cambi fissati ufficialmente: moneta -> (moneta di riferimento, unita' per 1 di quella). Yahoo per queste sbaglia anche del 3%.
+FISSE = {"AED": ("USD", 3.6725), "SAR": ("USD", 3.75), "QAR": ("USD", 3.64), "BHD": ("USD", .376), "OMR": ("USD", .3845), "JOD": ("USD", .709),
+         "BSD": ("USD", 1), "BMD": ("USD", 1), "PAB": ("USD", 1), "BBD": ("USD", 2), "BZD": ("USD", 2), "AWG": ("USD", 1.79), "XCG": ("USD", 1.79),
+         "XCD": ("USD", 2.7), "KYD": ("USD", 1 / 1.2), "DJF": ("USD", 177.721), "ERN": ("USD", 15), "TMT": ("USD", 3.5),
+         "XOF": ("EUR", 655.957), "XAF": ("EUR", 655.957), "KMF": ("EUR", 491.96775), "CVE": ("EUR", 110.265), "STN": ("EUR", 24.5),
+         "BAM": ("EUR", 1.95583), "XPF": ("EUR", 1000 / 8.38), "FKP": ("GBP", 1), "GIP": ("GBP", 1), "SHP": ("GBP", 1),
+         "NAD": ("ZAR", 1), "LSL": ("ZAR", 1), "SZL": ("ZAR", 1), "BTN": ("INR", 1), "NPR": ("INR", 1.6), "BND": ("SGD", 1), "MOP": ("HKD", 1.03)}
 VECCHIO = 12  # giorni senza dati dopo i quali un cambio non si mostra piu'
 
 
@@ -42,6 +49,11 @@ def tabella(df):
     if out:
         giorni = sorted(set().union(*(s.index for s in out.values())))
         out["USD"] = pd.Series(1.0, index=pd.DatetimeIndex(giorni))
+        for k, (rif, v) in FISSE.items():
+            # Se Yahoo dice tutt'altro (oltre il 10%), il cambio fisso potrebbe essere stato abbandonato: vale Yahoo.
+            if rif in out and (k not in out or abs(out[k].iloc[-5:].median() / (out[rif].iloc[-1] * v) - 1) < .1):
+                out[k] = out[rif] * v
+                out[k].attrs["fissa"] = rif
     return out
 
 
@@ -53,9 +65,10 @@ def contro(tab, base):
         if k == base or k not in tab:
             continue
         s = tab[k]
-        if k == "USD":
+        if k == "USD" or tab[k].attrs.get("fissa") == "USD":
             s = s.reindex(b.index).ffill().bfill()
         r = (s / b.reindex(b.index.union(s.index)).ffill(limit=5).reindex(s.index)).dropna()
         if len(r) >= 2:
-            out.append({"s": "FX:" + k, "nome": "moneta:" + k, "cod": k, "d": [str(x)[:10] for x in r.index], "c": [float(f"{x:.6g}") for x in r]})
+            fissa = tab[k].attrs.get("fissa")
+            out.append({**({"fissa": fissa} if fissa else {}), "s": "FX:" + k, "nome": "moneta:" + k, "cod": k, "d": [str(x)[:10] for x in r.index], "c": [float(f"{x:.6g}") for x in r]})
     return out

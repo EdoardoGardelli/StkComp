@@ -2,13 +2,19 @@
 
 App per Windows e Mac che confronta fino a 10 titoli di borsa: andamenti, rendimenti, classifica per il breve, medio e lungo periodo, bilanci, mercati e notizie. In italiano, inglese, spagnolo, francese e tedesco.
 
-**[Scarica StkComp per Windows](../../releases/latest/download/StkComp-Setup.exe)** (Windows 10 o 11 a 64 bit)
+## Scarica
 
-Al primo avvio Windows può mostrare "PC protetto da Windows", perché il programma non ha una firma digitale a pagamento. Scaricalo solo da questa pagina; per proseguire premi **Ulteriori informazioni** e poi **Esegui comunque**.
+| Computer | File |
+|---|---|
+| Windows 10 o 11 a 64 bit | **[Scarica per Windows](../../releases/latest/download/StkComp-Setup.exe)** |
+| Mac con chip Apple (M1 e successivi), macOS 14 o successivo | **[Scarica per Mac Apple](../../releases/latest/download/StkComp-Mac-AppleSilicon.dmg)** |
+| Mac con processore Intel, macOS 14 o successivo | **[Scarica per Mac Intel](../../releases/latest/download/StkComp-Mac-Intel.dmg)** |
 
-**Scarica StkComp per Mac** (macOS 14 o successivo): [chip Apple (M1 e successivi)](../../releases/latest/download/StkComp-Mac-AppleSilicon.dmg) oppure [processore Intel](../../releases/latest/download/StkComp-Mac-Intel.dmg). Per sapere quale hai: menu Apple, **Informazioni su questo Mac**.
+Per sapere quale Mac hai: menu Apple, **Informazioni su questo Mac**. Scarica StkComp solo da questa pagina.
 
-Apri il file scaricato e trascina StkComp in **Applicazioni**. Alla prima apertura macOS la blocca, perché non ha la firma a pagamento di Apple: premi **Fine**, poi vai in **Impostazioni di Sistema**, **Privacy e sicurezza**, scorri in basso e premi **Apri comunque**. Serve una volta sola.
+**Windows:** al primo avvio può comparire "PC protetto da Windows", perché il programma non ha una firma digitale a pagamento. Premi **Ulteriori informazioni** e poi **Esegui comunque**.
+
+**Mac:** apri il file e trascina StkComp in **Applicazioni**. Alla prima apertura macOS la blocca, perché non ha la firma a pagamento di Apple: premi **Fine**, vai in **Impostazioni di Sistema**, **Privacy e sicurezza**, scorri in basso e premi **Apri comunque**. Serve una volta sola.
 
 ## Dati e privacy
 
@@ -20,8 +26,9 @@ Apri il file scaricato e trascina StkComp in **Applicazioni**. Alla prima apertu
 ## Pubblicare una versione nuova
 
 1. Cambia il numero in `app/versione.py` e scrivi le novità in `NOVITA.md`.
-2. Apri **Actions**, **Pubblica StkComp**, **Run workflow**, metti la spunta e conferma. GitHub costruisce il programma, lo prova su Windows e su Mac e lo pubblica.
-3. Firma la versione dalla finestra **Gestione** e aggiungi i tre file `.firma` alla pagina della versione. Senza firma, l'app non propone l'aggiornamento.
+2. Apri **Actions**, **Pubblica StkComp**, **Run workflow**, metti la spunta e conferma. GitHub costruisce il programma, lo prova su Windows e lo pubblica.
+3. Apri **StkComp per Mac**, **Run workflow**, metti la spunta e conferma: i due file per Mac si aggiungono alla stessa versione.
+4. Firma la versione dalla finestra **Gestione** e aggiungi i tre file `.firma` alla pagina della versione. Senza firma, l'app non propone l'aggiornamento.
 
 ## Licenza
 
