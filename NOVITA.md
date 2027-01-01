@@ -2,4 +2,4 @@
 - Fondi personali: riunisci più titoli e segui l'andamento complessivo, con le percentuali oppure con i tuoi acquisti reali
 - Per gli acquisti reali vedi valore, guadagno o perdita e rendimento, compresi cambi e frazionamenti delle azioni
 - Puoi mettere un fondo nel confronto, accanto ai titoli
-- Su Mac, StkComp non dovrebbe più chiedere l'accesso alla rete locale
+- Su Mac, StkComp non chiede più l'accesso alla rete locale
