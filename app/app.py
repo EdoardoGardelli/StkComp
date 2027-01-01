@@ -27,6 +27,7 @@ import fondi
 import mercati
 import monete
 import notizie
+import rete
 import sec
 import settori
 import titolistato
@@ -41,6 +42,8 @@ SIMBOLO = re.compile(r"^[A-Za-z0-9.\-^=&]{1,24}$")
 
 _cache, _blocchi, _lock = {}, {}, threading.Lock()
 _limite = threading.Semaphore(5)
+if sys.platform == "darwin":
+    rete.prepara()
 
 
 class Errore(Exception):

@@ -72,7 +72,7 @@ def prezzi(simboli, valuta, storia):
         serie[s], x = _giorni(c)
         sempre = sempre and x
         b = CENTESIMI.get(v, v)
-        dati[s] = {"valuta": v, "base": b, "div": 100 if b != v else 1, "fraz": fr}
+        dati[s] = {"valuta": v, "base": b, "div": 100 if b != v else 1, "fraz": fr, "serie": serie[s]}
     griglia = pd.DatetimeIndex(sorted(set().union(*(c.index for c in serie.values()))))
     if not sempre:
         griglia = griglia[griglia.dayofweek < 5]
@@ -146,8 +146,10 @@ def _acquisti(T, voci, dati):
             raise FondoErrore("Yahoo Finance non ha prezzi di {0} alla data dell'acquisto.", s)
         fr = k["fraz"]
         # Yahoo riscrive i prezzi vecchi dopo un frazionamento: si adegua la quantita' comprata prima.
-        fattore = float(np.prod(fr[fr.index > max(g, G[i])].to_numpy())) if len(fr) else 1.0
-        chiusura = float(k["chiusura"].iloc[i]) * fattore      # il prezzo che si vedeva davvero quel giorno
+        suoi = k["serie"]
+        j = min(int(suoi.index.searchsorted(g)), len(suoi) - 1)   # il suo giorno: una criptovaluta ha anche il sabato
+        fattore = float(np.prod(fr[fr.index > max(g, suoi.index[j])].to_numpy())) if len(fr) else 1.0
+        chiusura = float(suoi.iloc[j]) * fattore               # il prezzo che si vedeva davvero quel giorno
         p = v["p"] if v["p"] is not None else chiusura
         q = v["q"] * fattore
         costo = v["q"] * p / k["div"] * float(k["cambio"].iloc[i])
