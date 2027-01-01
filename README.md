@@ -1,6 +1,6 @@
 # StkComp
 
-App per Windows e Mac che confronta fino a 10 titoli di borsa: andamenti, rendimenti, classifica per il breve, medio e lungo periodo, bilanci, mercati e notizie. In italiano, inglese, spagnolo, francese e tedesco.
+App per Windows e Mac che confronta fino a 10 titoli di borsa: andamenti, rendimenti, classifica per il breve, medio e lungo periodo, bilanci, mercati e notizie. Ha una lista di preferiti e i fondi personali, per seguire più titoli come se fossero uno solo. In italiano, inglese, spagnolo, francese e tedesco.
 
 ## Scarica
 
@@ -19,7 +19,7 @@ Per sapere quale Mac hai: menu Apple, **Informazioni su questo Mac**. Se il file
 ## Dati e privacy
 
 - I dati vengono da Yahoo Finance (fonte non ufficiale), dalla SEC, dall'OCSE, dalla Banca centrale europea, dalla Sveriges Riksbank e dai feed pubblici dei giornali: possono essere in ritardo o incompleti. I punteggi descrivono il passato e **non sono una consulenza finanziaria**.
-- Titoli, pesi e impostazioni restano sul tuo computer, dove vengono lette anche le foto.
+- Titoli, preferiti, fondi personali, pesi e impostazioni restano sul tuo computer, dove vengono lette anche le foto.
 - L'app chiede a GitHub se esiste una versione nuova.
 - Se ti iscrivi agli avvisi, il tuo indirizzo arriva solo al creatore e serve solo per quelli. Puoi cancellarti quando vuoi.
 

@@ -1,6 +1,5 @@
-- Versione per Mac, con chip Apple o Intel (macOS 14 o successivo)
-- Monete del mondo: 151 monete rispetto a quella che scegli tu
-- Il confronto si aggiorna da solo mentre lo guardi
-- Titoli di Stato di oltre 40 Paesi: rendimento a 10 anni, con grafico
-- Ricerca di circa 31.000 obbligazioni per nome, ISIN, Paese, scadenza o cedola: BTP, BOT, CCT, Bund, OAT e obbligazioni di banche e aziende
-- Un pulsante apre nel browser il prezzo di ogni obbligazione
+- Preferiti: clicca sulla stella accanto a un titolo per seguirlo, con prezzo, variazione e andamento
+- Fondi personali: riunisci più titoli e segui l'andamento complessivo, con le percentuali oppure con i tuoi acquisti reali
+- Per gli acquisti reali vedi valore, guadagno o perdita e rendimento, compresi cambi e frazionamenti delle azioni
+- Puoi mettere un fondo nel confronto, accanto ai titoli
+- Su Mac, StkComp non dovrebbe più chiedere l'accesso alla rete locale

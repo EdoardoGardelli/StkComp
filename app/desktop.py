@@ -26,7 +26,6 @@ import subprocess  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
-from http.server import ThreadingHTTPServer  # noqa: E402
 from urllib.request import ProxyHandler, build_opener  # noqa: E402
 
 NOME = "StkComp"
@@ -53,9 +52,9 @@ def gia_aperta():
 
 def avvia_servizio(app):
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", PORTA), app.Gestore)
+        srv = app.Servizio(("127.0.0.1", PORTA), app.Gestore)
     except OSError:
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), app.Gestore)  # porta occupata da altro
+        srv = app.Servizio(("127.0.0.1", 0), app.Gestore)  # porta occupata da altro
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{srv.server_address[1]}/"

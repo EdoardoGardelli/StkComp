@@ -28,6 +28,7 @@ foreach ($g in 'indici','metalli','energia','agricoli','valute','cripto','tassi'
   try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/mercati?g=$g" -TimeoutSec 60; "$g`: $($r.Count) con dati" } catch { "$g`: $($_.ErrorDetails.Message)" }
 }
 try { $r = Invoke-RestMethod 'http://127.0.0.1:8766/api/monete?b=EUR' -TimeoutSec 180; $cat = Invoke-RestMethod http://127.0.0.1:8766/api/catalogo; $tutte = ($cat | Where-Object { $_.g -eq 'monete' }).voci.s; "monete: $($r.Count) di $($tutte.Count); mancano: $(($tutte | Where-Object { $_ -notin $r.s }) -join ' ')"; "ferme: $(($r | Where-Object { ($_.c | Select-Object -Last 15 | Sort-Object -Unique).Count -eq 1 } | ForEach-Object cod) -join ' ')"; ($r | ForEach-Object { "$($_.cod) $($_.c[-1]) $($_.d[-1]) $($_.d.Count)" }) -join '; ' } catch { "monete: $($_.ErrorDetails.Message)" }
+& "$app\python\python.exe" -s -E distribuzione\fondi_veri.py; if ($LASTEXITCODE) { throw 'I fondi con dati veri non tornano' }
 foreach ($q in 'MSCI World','oro','btp','LVMH','cardano','fondo pimco','argento','EUR/PEN','tungsteno','nasdaq','XS2') {
   try { $r = Invoke-RestMethod "http://127.0.0.1:8766/api/strumenti?q=$([uri]::EscapeDataString($q))" -TimeoutSec 60; "$q`: $($r.Count) -> $((($r | Select-Object -First 4) | ForEach-Object { "$($_.s) [$($_.tipo)]" }) -join ', ')" } catch { "$q`: $($_.ErrorDetails.Message)" }
 }

@@ -128,7 +128,15 @@ a{color:var(--acc)}
 @media(max-width:1120px){#top{grid-template-columns:auto auto minmax(150px,1fr) auto;gap:0 12px;padding-right:12px} #viste button{padding:7px 8px;font-size:14px}}
 @media(max-width:1240px){#nuova{white-space:normal;max-width:148px;font-size:13px;line-height:1.2;padding:5px 10px}} @media(max-width:700px){#nuova{max-width:104px;font-size:12px;padding:5px 7px}}
 @media(max-width:900px){#lang span{display:none} .marca{font-size:0;gap:0}}
-@media(max-width:700px){#top{height:auto;grid-template-columns:auto 1fr auto;padding:10px;gap:8px} #top h1{padding:0} #cerca{grid-column:1/-1;grid-row:2} #app{grid-template-columns:minmax(0,1fr)} #app aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--bordo)} main{padding:14px 30px 30px 14px}}
+@media(max-width:700px){#viste{flex-wrap:wrap} #top{height:auto;grid-template-columns:auto 1fr auto;padding:10px;gap:8px} #top h1{padding:0} #cerca{grid-column:1/-1;grid-row:2} #app{grid-template-columns:minmax(0,1fr)} #app aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--bordo)} main{padding:14px 30px 30px 14px}}
+/* preferiti e fondi */
+.st{border:0!important;background:none!important;padding:2px!important;min-width:0!important;line-height:0;color:var(--asse);flex:none} .st svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round} .st:hover{color:var(--acc)} .st[aria-pressed=true]{color:var(--s4)} .st[aria-pressed=true] svg{fill:currentColor} .chip .nm .st{vertical-align:-3px;margin-left:4px} .chip .st svg{width:15px;height:15px}
+#mieif{display:grid;grid-template-columns:350px minmax(0,1fr);align-items:start} #pref{border-right:1px solid var(--bordo);background:var(--sup);padding:20px 18px 30px 38px;position:sticky;top:0;min-height:100%} #pnota{margin-top:12px}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) 62px auto auto;gap:2px 9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--griglia)} .pr b,.pr .s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pr b{font-weight:600;font-size:14px} .pr .n{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap} .pr>svg{height:26px} .pr>button:last-child{padding:3px 9px}
+#fcorpo{padding:20px 34px 48px 24px;display:flex;flex-direction:column;gap:16px;min-width:0;max-width:1300px} #flista{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px} #flista .qm svg{height:34px} #flista>p{grid-column:1/-1;max-width:62ch}
+#fstat .chi{font-variant-numeric:tabular-nums} #fvista{align-items:flex-end} #favv{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+#fed{width:min(760px,calc(100vw - 32px))} #fed input,#fed select{padding:7px 9px;border:1px solid var(--asse);border-radius:8px;background:var(--bg)} #fed .campi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:end} #fed .campi>*>input{width:100%} #fe-q{width:100%} #fe-r{display:grid;gap:6px;margin-top:6px;max-height:230px;overflow:auto} #fe-r .res{cursor:default} #fe-v{margin-top:8px} #fe-t td{padding:5px 6px} #fe-t th{padding:5px 6px} #fe-t{margin-top:12px} #fe-t input{width:112px;text-align:right} #fe-t input[type=date]{width:142px;text-align:left} #fe-t td:first-child{max-width:210px} #fe-t td b,#fe-t td span{display:block;overflow:hidden;text-overflow:ellipsis} #fe-t td b{font-weight:600} #fe-tot{margin-top:10px;justify-content:space-between}
+@media(max-width:1080px){#mieif{grid-template-columns:minmax(0,1fr)} #pref{position:static;min-height:0;border-right:0;border-bottom:1px solid var(--bordo)}} @media(max-width:620px){#fed .campi{grid-template-columns:minmax(0,1fr)}}
 /* mercati e notizie */
 #mercati{display:grid;grid-template-columns:minmax(0,1fr) 410px;align-items:start}
 #mq{padding:20px 22px 48px 38px;display:flex;flex-direction:column;gap:22px;min-width:0}
@@ -149,7 +157,7 @@ a{color:var(--acc)}
 <script>{const a=document.getElementById("avvio");if(location.search=="?avvio"){a.hidden=false;addEventListener("load",()=>setTimeout(()=>{a.style.opacity=0;setTimeout(()=>a.remove(),400)},250))}else a.remove()}</script>
 <div id="lingue" hidden role="group"><p></p><button data-l="it" lang="it">Italiano</button><button data-l="en" lang="en">English</button><button data-l="es" lang="es">Español</button><button data-l="fr" lang="fr">Français</button><button data-l="de" lang="de">Deutsch</button><button class="x" aria-label="Chiudi">×</button></div>
 <header id="top"><h1 class="marca"><svg viewBox="0 0 34 26" aria-hidden="true"><g fill="var(--l1)"><path d="M4 9h2v17H4z"/><rect x="1" y="12" width="8" height="11" rx="1.5"/><path d="M28 0h2v17h-2z"/><rect x="25" y="3" width="8" height="11" rx="1.5"/></g><g fill="var(--l2)"><path d="M16 5h2v16h-2z"/><rect x="13" y="8" width="8" height="9" rx="1.5"/></g></svg>StkComp</h1>
-  <nav id="viste"><button data-v="0" aria-current="true">Confronto</button><button data-v="1">Mercati e notizie</button></nav>
+  <nav id="viste"><button data-v="0" aria-current="true">Confronto</button><button data-v="1">Mercati e notizie</button><button data-v="2">Preferiti e fondi</button></nav>
   <div id="cerca"><label class="sr" for="q">Cerca un'azienda o un settore</label>
     <div id="barra"><input type="search" id="q" placeholder="Cerca di tutto: Ferrari, semiconduttori, oro, Bitcoin, ETF" autocomplete="off">
       <button id="foto" aria-label="Aggiungi i titoli da una foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.500 7H7l1.600-2.500h6.800L17 7h2.500A1.500 1.500 0 0 1 21 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500z"/><circle cx="12" cy="12.800" r="3.600"/></svg></button><input type="file" id="file" accept="image/*,.heic,.heif" hidden></div>
@@ -180,6 +188,7 @@ a{color:var(--acc)}
   <details id="info"><summary>Informazioni su StkComp</summary>
     <p>StkComp confronta fino a 10 titoli di borsa. Cerca un'azienda o un settore, oppure carica una foto, e trascina i titoli nel menu.</p>
     <p>Il grafico mostra gli andamenti; sotto trovi rendimenti, classifica, attività e bilanci. Nella seconda schermata ci sono mercati e notizie.</p>
+    <p>Nella terza schermata trovi i titoli preferiti e i fondi che costruisci tu.</p>
     <p>I dati vengono da Yahoo Finance, SEC, OCSE, Banca centrale europea, Sveriges Riksbank e giornali online: possono essere in ritardo o incompleti. I punteggi non sono una consulenza finanziaria.</p>
     <p id="guida-riga"><button id="guida-info">Guida rapida</button></p>
     <h3>Creatore</h3><p><span>Edoardo Gardelli</span><br><span>Realizzata con l'aiuto di Claude</span></p>
@@ -208,12 +217,19 @@ a{color:var(--acc)}
    <label class="opz" id="ningl" style="margin-top:10px"><input type="checkbox"><span>Anche giornali in inglese, tradotti</span></label><div id="trad" hidden></div>
    <div class="fila" id="ncat"></div><div id="nlista"></div><p class="pic tenue" id="nfonti" style="margin-top:14px"></p></aside>
 </div>
+<div id="mieif" class="pag" inert>
+  <aside id="pref" aria-label="Preferiti"><h2>Preferiti</h2><div id="plista"></div><p class="pic tenue" id="pnota"></p></aside>
+  <div id="fcorpo"><div class="testa" style="padding:0"><h2>I miei fondi</h2><button class="pieno" id="fnuovo">Nuovo fondo</button></div><div id="flista"></div>
+   <section id="fdett" hidden><header><h2 id="fnome"></h2><div class="fila" id="fazioni"><button data-fa="confronta">Aggiungi al confronto</button><button data-fa="modifica">Modifica</button><button data-fa="elimina">Elimina</button></div></header>
+    <p class="err" id="ferr"></p><div class="vinc" id="fstat"></div><div class="fila" id="fvista"><div class="tabs" role="tablist" id="fper" style="flex:1"></div><span class="segm" id="fmon" role="group" aria-label="Cosa mostra il grafico"><button data-mo="p">In percentuale</button><button data-mo="v">In denaro</button></span></div>
+    <div class="graf" id="fg"></div><p class="pic tenue" id="fnota" style="margin:10px 0 16px"></p><div class="scroll" id="ftab"></div><div id="favv"></div></section></div>
+</div>
 </div>
 <button class="freccia" id="avanti" aria-label="Mercati e notizie"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M3 2l8 9-8 9"/></svg></button><button class="freccia" id="indietro" aria-label="Confronto" hidden><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M11 2l-8 9 8 9"/></svg></button>
 <script src="lingue.js"></script>
 <script>
 "use strict";
-const $=s=>document.querySelector(s), MAX=10;
+const $=s=>document.querySelector(s), MAX=10, MAXPREF=40;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const errSrv=j=>Error(j.k?L(j.k,...j.a||[]):L("Errore interno."));
 const api=async p=>{let r;try{r=await fetch(p)}catch{throw Error(L("Il programma non risponde: chiudi l'app e riaprila."))}const j=await r.json();if(!r.ok)throw errSrv(j);return j};
@@ -254,15 +270,23 @@ let titoli=[],intra={},periodo=mem.get("ct-per","1a"),voce="ricavi",azienda=null
 const PER=[["1g","1 g"],["5g","5 g"],["1m","1 m"],["6m","6 m"],["ytd","Inizio anno"],["1a","1 anno"],["5a","5 anni"]];
 if(!PER.some(p=>p[0]==periodo))periodo="1a";
 const ok=()=>titoli.filter(t=>t.dati), col=t=>`var(--s${t.posto})`;
+/* un fondo personale sta nel confronto come i titoli, con simbolo "FONDO:..." ma senza bilanci e anagrafica */
+const fondoId=s=>s.startsWith("FONDO:")?s.slice(6):null, et=t=>t.f?t.nome:t.s, soloT=()=>ok().filter(t=>!t.f);
+/* preferiti: la stella compare accanto a ogni titolo */
+let pref=mem.get("ct-pref",[]);pref=(Array.isArray(pref)?pref:[]).filter(x=>typeof x?.s=="string").slice(0,MAXPREF);
+const stella=x=>{const s=pref.some(p=>p.s==x.s);return`<button class="st" data-st="${esc(x.s)}" data-sn="${esc(x.nome||x.s)}" aria-pressed="${s}" aria-label="${esc(s?L("Togli {0} dai preferiti",x.nome||x.s):L("Aggiungi {0} ai preferiti",x.nome||x.s))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100-4.500-4.200 6.100-.8z"/></svg></button>`};
+document.addEventListener("click",e=>{const b=e.target.closest?.(".st");if(!b)return;e.stopPropagation();e.preventDefault();const s=b.dataset.st,nome=b.dataset.sn;
+  if(pref.some(p=>p.s==s))pref=pref.filter(p=>p.s!=s);else if(pref.length<MAXPREF)pref=[{s,nome},...pref];else return;mem.set("ct-pref",pref);
+  document.querySelectorAll(".st").forEach(x=>{if(x.dataset.st==s){const n=document.createElement("div");n.innerHTML=stella({s,nome});x.setAttribute("aria-pressed",n.firstChild.getAttribute("aria-pressed"));x.setAttribute("aria-label",n.firstChild.getAttribute("aria-label"))}});dispatchEvent(new Event("preferiti"))},true);
 const salva=()=>mem.set("ct-lista",titoli.map(t=>({s:t.s,nome:t.nome})));
 
 async function aggiungi(x){
-  if(titoli.some(t=>t.s==x.s)){avviso(L("{0} è già nel confronto.",x.s));return}
+  if(titoli.some(t=>t.s==x.s)){avviso(L("{0} è già nel confronto.",et({...x,f:fondoId(x.s)})));return}
   if(titoli.length>=MAX){avviso(L("Puoi confrontare al massimo {0} titoli: togline uno.",MAX));return}
   const occ=new Set(titoli.map(t=>t.posto));let posto=1;while(occ.has(posto))posto++;
-  const t={s:x.s,nome:x.nome||x.s,posto};titoli.push(t);salva();avviso("");chips();await carica(t)}
+  const t={s:x.s,nome:x.nome||x.s,posto,f:fondoId(x.s)};titoli.push(t);salva();avviso("");chips();await carica(t)}
 async function carica(t){t.err=null;t.dati=t.dati||null;chips();
-  try{const d=await api("/api/titolo?s="+encodeURIComponent(t.s));t.dati=d;t.nome=d.nome;agg1=Date.now()}catch(e){t.err=e.message}
+  try{const d=t.f?await datiFondo(t.f):await api("/api/titolo?s="+encodeURIComponent(t.s));t.dati=d;t.nome=d.nome;agg1=Date.now()}catch(e){t.err=e.message}
   if(!titoli.includes(t))return;salva();disegna()}
 function togli(s){nascosti.delete(s);titoli=titoli.filter(t=>t.s!=s);avviso("");salva();disegna()}
 function avviso(m){const p=$("#invito");p.textContent=m||(titoli.length?"":L("Trascina qui un titolo dalla ricerca, oppure premi +."));p.className=m?"err pic":"tenue pic";p.hidden=!p.textContent}
@@ -275,9 +299,9 @@ let inGiro=false,provato=0;
 async function rinfresca(){if(inGiro||pagina!=0||document.hidden||!ok().length)return;
   const t=$("#gper .tip");if(t&&!t.hidden&&Date.now()-mosso<20000)return; // si sta leggendo un valore sul grafico
   const breve=periodo=="1g"||periodo=="5g",tutto=Date.now()-Math.max(agg1,provato)>290000;
-  if(!tutto&&!(breve&&ok().some(t=>!nascosti.has(t.s)&&Date.now()-(intra[periodo+t.s]?.q||0)>125000)))return;
+  if(!tutto&&!(breve&&ok().some(t=>!nascosti.has(t.s)&&!t.f&&Date.now()-(intra[periodo+t.s]?.q||0)>125000)))return;
   inGiro=true;try{let fatti=0;
-    if(tutto){provato=Date.now();await Promise.all(ok().map(async t=>{try{const r=await api("/api/strumento?s="+encodeURIComponent(t.s));if(!titoli.includes(t))return;
+    if(tutto){provato=Date.now();await Promise.all(ok().map(async t=>{try{if(t.f){t.dati=await datiFondo(t.f);fatti++;return}const r=await api("/api/strumento?s="+encodeURIComponent(t.s));if(!titoli.includes(t))return;
         if(unisci(t.dati,r))fatti++;else await carica(t)}catch{}}));
       if(fatti){agg1=Date.now();chips();if(scelte.includes("rendimenti"))rendimenti()}}
     if(ok().length)await andamento(true)}finally{inGiro=false}}
@@ -296,9 +320,9 @@ function rend(D,p){const i=tratto(D,p),n=D.d.length;if(n<2)return{v:null};const 
 /* ---------- pagina ---------- */
 function chips(){$("#conta").textContent=titoli.length?L("{0} di {1}",titoli.length,MAX):"";$("#azioni").hidden=!titoli.length;
   $("#chips").innerHTML=titoli.map(t=>{const D=t.dati,r=D&&rend(D,"1g").v;
-  return `<div class="chip"><span class="pt" style="background:${col(t)}"></span><div class="nm"><b>${esc(t.s)}</b>${t.err?`<span class="err">${esc(t.err)}</span>`:`<span class="tenue" data-t="${esc(t.nome)}">${esc(t.nome)}</span>`}</div>
-  ${D?`<div class="px"><div data-v="${esc(D.valuta)}">${nf(D.c.at(-1),2)}</div><div class="pic ${cls(r)}">${perc(r,2)}</div></div>`:t.err?`<button class="nudo pic" data-ri="${esc(t.s)}">${L("Riprova")}</button>`:`<span class="tenue pic">${L("Carico…")}</span>`}
-  <button class="x" data-x="${esc(t.s)}" aria-label="${esc(L("Togli {0}",t.s))}">×</button></div>`}).join("");
+  return `<div class="chip"><span class="pt" style="background:${col(t)}"></span><div class="nm"><b>${t.f?esc(t.nome):esc(t.s)}</b>${t.f?"":stella(t)}${t.err?`<span class="err">${esc(t.err)}</span>`:t.f?`<span class="tenue">${L("Fondo personale")}</span>`:`<span class="tenue" data-t="${esc(t.nome)}">${esc(t.nome)}</span>`}</div>
+  ${D?`<div class="px"><div ${D.quota==null?`data-v="${esc(D.valuta)}"`:`data-h="quota"`}>${nf(D.quota??D.c.at(-1),2)}</div><div class="pic ${cls(r)}">${perc(r,2)}</div></div>`:t.err?`<button class="nudo pic" data-ri="${esc(t.s)}">${L("Riprova")}</button>`:`<span class="tenue pic">${L("Carico…")}</span>`}
+  <button class="x" data-x="${esc(t.s)}" aria-label="${esc(L("Togli {0}",et(t)))}">×</button></div>`}).join("");
   document.querySelectorAll("#ris button[data-i]").forEach(b=>{const c=titoli.some(t=>t.s==righe[b.dataset.i]?.s);b.disabled=c;b.textContent=c?"✓":"+"})}
 /* sezioni scelte nel menu, su due colonne */
 const VOCI=["rendimenti","classifica","aziende","bilanci"];
@@ -319,34 +343,35 @@ let gen=0,agg1=0,mosso=0;
 const nascosti=new Set(mem.get("ct-nasc",[])),tratt=t=>t.posto>8?"6 4":"";
 function legenda(){const T=ok(),MS=$("#leg"),n=T.filter(t=>!nascosti.has(t.s)).length;MS.hidden=!T.length;
   MS.querySelector("summary").innerHTML=`${L("Legenda")}: <b>${n==T.length?(n==1?L("1 titolo"):L("tutti i {0} titoli",n)):L("{0} di {1} visibili",n,T.length)}</b>`;
-  $("#lista-leg").innerHTML=T.map(t=>`<label data-t="${esc(t.nome)}"><input type="checkbox" data-leg="${esc(t.s)}" ${nascosti.has(t.s)?"":"checked"}><svg aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="${col(t)}" stroke-width="3" stroke-dasharray="${tratt(t)}"/></svg>${esc(t.s)}</label>`).join("")+(T.length>1?`<button class="nudo pic" data-tutti="1">${L("Tutti")}</button><button class="nudo pic" data-tutti="0">${L("Nessuno")}</button>`:"")}
+  $("#lista-leg").innerHTML=T.map(t=>`<label data-t="${esc(t.nome)}"><input type="checkbox" data-leg="${esc(t.s)}" ${nascosti.has(t.s)?"":"checked"}><svg aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke="${col(t)}" stroke-width="3" stroke-dasharray="${tratt(t)}"/></svg>${esc(et(t))}</label>`).join("")+(T.length>1?`<button class="nudo pic" data-tutti="1">${L("Tutti")}</button><button class="nudo pic" data-tutti="0">${L("Nessuno")}</button>`:"")}
 async function andamento(zitto){tabs("#tper",PER,periodo);legenda();const T=ok().filter(t=>!nascosti.has(t.s)),g=++gen,p=periodo,breve=p=="1g"||p=="5g";
-  if(breve){const manca=T.filter(t=>!intra[p+t.s]||Date.now()-intra[p+t.s].q>120000);
+  if(breve){const manca=T.filter(t=>!t.f&&(!intra[p+t.s]||Date.now()-intra[p+t.s].q>120000));
     if(manca.length){if(!zitto||manca.some(t=>!intra[p+t.s]))$("#gper").innerHTML=`<p class="tenue" style="padding:60px 0;text-align:center">${L("Carico i prezzi…")}</p>`;
       await Promise.all(manca.map(async t=>{try{intra[p+t.s]={...await api(`/api/intraday?s=${encodeURIComponent(t.s)}&r=${p}`),q:Date.now()}}catch(e){const v=intra[p+t.s];intra[p+t.s]=v?.t.length?{...v,q:Date.now()}:{t:[],c:[],q:Date.now()-100000,err:e.message}}}));
       if(g!=gen||!$("#gper"))return}}
   let serie=[],giorni=[],note=[];
-  if(p=="5g")giorni=[...new Set(T.flatMap(t=>intra[p+t.s].t.map(x=>x.slice(0,10))))].sort().slice(-5);
+  if(p=="5g")giorni=[...new Set(T.filter(t=>!t.f).flatMap(t=>intra[p+t.s].t.map(x=>x.slice(0,10))))].sort().slice(-5);
   for(const t of T){const D=t.dati;let pts=[],r=rend(D,p);
+    if(breve&&t.f){note.push(L("{0}: per i fondi il grafico parte da 1 mese.",et(t)));continue}
     if(breve){const I=intra[p+t.s];if(!I.t.length){note.push(L("{0}: prezzi infragiornalieri non disponibili.",t.s));continue}
       const g0=I.t[0].slice(0,10);let i=D.d.length-1;while(i>=0&&D.d[i]>=g0)i--;const base=i>=0?D.c[i]:I.c[0];
       pts=I.t.map((q,j)=>({x:p=="1g"?min(q):giorni.indexOf(q.slice(0,10))+Math.max(0,Math.min(.98,(min(q)-480)/620)),y:(I.c[j]/base-1)*100,q,v:I.c[j]})).filter(o=>o.x>=0)}
     else{const i=tratto(D,p),n=D.d.length,passo=p=="5a"?5:1;for(let j=i;j<n;j++)if((n-1-j)%passo==0||j==i)pts.push({x:+new Date(D.d[j]+"T12:00"),y:(D.c[j]/D.c[i]-1)*100,q:D.d[j],v:D.c[j]});
-      if(r.corto)note.push(L("{0}: dati solo dal {1}.",t.s,data(r.dal)))}
+      if(r.corto)note.push(L("{0}: dati solo dal {1}.",et(t),data(r.dal)))}
     if(pts.length)serie.push({t,pts})}
   linee($("#gper"),serie,p,giorni);
   $("#nper").textContent=[p=="1g"?L("Ultima seduta di ciascuna borsa, all'ora locale: le date possono essere diverse."):"",L("Variazione percentuale nella valuta di quotazione, dividendi esclusi."),...note,agg1?L("Aggiornato alle {0}. Finché guardi il confronto si aggiorna da solo.",new Date(agg1).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit"})):""].filter(Boolean).join(" ");}
 function rendimenti(){const T=ok(),p=periodo;
-  $("#trend").innerHTML=`<table><thead><tr><th>${L("Titolo")}</th>${PER.map(q=>`<th data-k="${q[0]}" class="${q[0]==p?"sel":""}">${L(q[1])}</th>`).join("")}</tr></thead><tbody>${T.map(t=>`<tr><td><span class="pt" style="background:${col(t)}"></span> ${esc(t.s)}</td>${PER.map(q=>{const r=rend(t.dati,q[0]);return`<td class="${cls(r.v)} ${q[0]==p?"sel":""}" ${r.corto?`data-t="${esc(L("Dal {0}",data(r.dal)))}"`:""}>${perc(r.v)}${r.corto?"*":""}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
+  $("#trend").innerHTML=`<table><thead><tr><th>${L("Titolo")}</th>${PER.map(q=>`<th data-k="${q[0]}" class="${q[0]==p?"sel":""}">${L(q[1])}</th>`).join("")}</tr></thead><tbody>${T.map(t=>`<tr><td><span class="pt" style="background:${col(t)}"></span> <span ${t.f?`data-t="${esc(t.nome)}"`:""}>${esc(et(t).length>13?et(t).slice(0,12).trim()+"…":et(t))}</span></td>${PER.map(q=>{const r=rend(t.dati,q[0]);return`<td class="${cls(r.v)} ${q[0]==p?"sel":""}" ${r.corto?`data-t="${esc(L("Dal {0}",data(r.dal)))}"`:""}>${perc(r.v)}${r.corto?"*":""}</td>`}).join("")}</tr>`).join("")}</tbody></table>`}
 function tacche(a,b,n){const r=(b-a)||1,m=10**Math.floor(Math.log10(r/n)),s=[1,2,5,10].map(k=>k*m).find(k=>r/k<=n);const o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)o.push(Math.abs(v)<s*1e-9?0:v);return o}
-function linee(box,S,p,giorni,vuoto){
+function linee(box,S,p,giorni,vuoto,denaro){ // denaro: valuta, se il grafico mostra importi invece di percentuali
   if(!S.length){box.innerHTML=`<p class="tenue" style="padding:60px 0;text-align:center">${vuoto||(ok().every(t=>nascosti.has(t.s))?L("Scegli almeno un titolo nella legenda."):L("Nessun prezzo disponibile per questo periodo."))}</p>`;return}
-  const W=box.clientWidth||700,H=330,dir=true,MS=52,R=dir?104:14,A=10,B=28,X=S.flatMap(s=>s.pts.map(q=>q.x)),Y=S.flatMap(s=>s.pts.map(q=>q.y)).concat(0);
+  const W=box.clientWidth||700,H=330,dir=true,MS=52,R=dir?104:14,A=10,B=28,X=S.flatMap(s=>s.pts.map(q=>q.x)),Y=S.flatMap(s=>s.pts.map(q=>q.y)).concat(denaro?[]:0);
   let x0=Math.min(...X),x1=Math.max(...X);if(p=="5g"){x0=0;x1=giorni.length}if(x0==x1)x1=x0+1;
   let y0=Math.min(...Y),y1=Math.max(...Y);const m=(y1-y0||1)*.06;y0-=m;y1+=m;
   const fx=v=>MS+(v-x0)/(x1-x0)*(W-MS-R),fy=v=>H-B-(v-y0)/(y1-y0)*(H-A-B);
   const ty=tacche(y0,y1,6),dec=ty.length>1&&Math.abs(ty[1]-ty[0])<1?(Math.abs(ty[1]-ty[0])<.1?2:1):0;
-  let sv=ty.map(v=>`<line x1="${MS}" x2="${W-R}" y1="${fy(v)}" y2="${fy(v)}" stroke="var(--${v?"griglia":"asse"})"/><text x="${MS-8}" y="${fy(v)+4}" text-anchor="end">${perc(v,dec)}</text>`).join("");
+  let sv=ty.map(v=>`<line x1="${MS}" x2="${W-R}" y1="${fy(v)}" y2="${fy(v)}" stroke="var(--${v?"griglia":"asse"})"/><text x="${MS-8}" y="${fy(v)+4}" text-anchor="end">${denaro?grande(v):perc(v,dec)}</text>`).join("");
   let tx=[];const larg=W-MS-R;
   if(p=="1g"){const st=(x1-x0)/60>larg/60?120:60;for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st)tx.push([v,`${v/60}:00`])}
   else if(p=="5g")tx=giorni.map((d,i)=>[i+.5,data(d,{weekday:"short",day:"numeric"})]);
@@ -356,21 +381,22 @@ function linee(box,S,p,giorni,vuoto){
   sv+=tx.map(([v,n])=>`<text x="${fx(v)}" y="${H-7}" text-anchor="middle">${n}</text>`).join("");
   sv+=S.map(s=>{let d="",u=null;for(const q of s.pts){const sp=p=="5g"&&u!=null&&Math.floor(q.x)!=Math.floor(u);d+=(d&&!sp?"L":"M")+fx(q.x).toFixed(1)+" "+fy(q.y).toFixed(1);u=q.x}return`<path d="${d}" fill="none" stroke="${col(s.t)}" stroke-width="2" stroke-linejoin="round" stroke-dasharray="${tratt(s.t)}"/>`}).join("");
   if(dir){const e=S.map(s=>({s,y:fy(s.pts.at(-1).y)})).sort((a,b)=>a.y-b.y);for(let i=1;i<e.length;i++)e[i].y=Math.max(e[i].y,e[i-1].y+16);const over=e.at(-1).y-(H-B);if(over>0)for(let i=e.length-1,l=H-B;i>=0;i--){e[i].y=Math.min(e[i].y,l);l=e[i].y-16}
-    sv+=e.map(({s,y})=>`<circle cx="${W-R+10}" cy="${y}" r="4" fill="${col(s.t)}"/><text x="${W-R+18}" y="${y+4}" style="fill:var(--t1)">${esc(s.t.s.length>14?s.t.s.slice(0,13).trim()+"…":s.t.s)}</text>`).join("")}
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${L("Grafico della variazione percentuale")}">${sv}<g class="mira"></g></svg><div class="tip" hidden></div>`;
+    sv+=e.map(({s,y})=>`<circle cx="${W-R+10}" cy="${y}" r="4" fill="${col(s.t)}"/><text x="${W-R+18}" y="${y+4}" style="fill:var(--t1)">${esc(et(s.t).length>14?et(s.t).slice(0,13).trim()+"…":et(s.t))}</text>`).join("")}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${denaro?L("Grafico del valore del fondo"):L("Grafico della variazione percentuale")}">${sv}<g class="mira"></g></svg><div class="tip" hidden></div>`;
   const svg=box.querySelector("svg"),tip=box.querySelector(".tip"),mira=svg.querySelector(".mira");
   svg.onpointermove=ev=>{const b=svg.getBoundingClientRect(),px=(ev.clientX-b.left)*W/b.width;if(px<MS-5||px>W-R+5){svg.onpointerleave();return}
     const v=x0+(px-MS)/(W-MS-R)*(x1-x0);const vic=S.map(s=>({s,q:s.pts.reduce((a,c)=>Math.abs(c.x-v)<Math.abs(a.x-v)?c:a)}));
     const rif=vic.reduce((a,c)=>Math.abs(c.q.x-v)<Math.abs(a.q.x-v)?c:a).q.x,vis=vic.filter(o=>Math.abs(o.q.x-rif)<=(x1-x0)*.02).sort((a,c)=>c.q.y-a.q.y);if(!vis.length)return;
     mira.innerHTML=`<line x1="${fx(rif)}" x2="${fx(rif)}" y1="${A}" y2="${H-B}" stroke="var(--t2)"/>`+vis.map(o=>`<circle cx="${fx(o.q.x)}" cy="${fy(o.q.y)}" r="4.5" fill="${col(o.s.t)}" stroke="var(--sup)" stroke-width="2"/>`).join("");
-    const q=vis[0].q.q;tip.innerHTML=`<span class="tenue">${p=="1g"?L("Ore {0}",q.slice(11)):p=="5g"?data(q,{weekday:"short",day:"numeric",month:"short"})+", "+q.slice(11):data(q)}</span>`+vis.map(o=>`<div><span class="pt" style="background:${col(o.s.t)}"></span>${esc(o.s.t.s)} <span class="tenue">${nf(o.q.v,2)} ${esc(o.s.t.dati.valuta)}</span><b>${perc(o.q.y,2)}</b></div>`).join("");
+    const q=vis[0].q.q;tip.innerHTML=`<span class="tenue">${p=="1g"?L("Ore {0}",q.slice(11)):p=="5g"?data(q,{weekday:"short",day:"numeric",month:"short"})+", "+q.slice(11):data(q)}</span>`+vis.map(o=>`<div><span class="pt" style="background:${col(o.s.t)}"></span>${esc(et(o.s.t))} ${denaro?`<b>${nf(o.q.v,2)} ${esc(denaro)}</b>`:`<span class="tenue">${nf(o.q.v,2)} ${esc(o.s.t.dati.valuta)}</span><b>${perc(o.q.y,2)}</b>`}</div>`).join("");
     tip.hidden=false;const sx=fx(rif)*b.width/W;tip.style.top=svg.getBoundingClientRect().top-box.getBoundingClientRect().top+12+"px";tip.style.left=(sx+tip.offsetWidth+16>b.width?Math.max(0,sx-tip.offsetWidth-12):sx+12)+"px"};
   svg.onpointerleave=()=>{tip.hidden=true;mira.innerHTML=""}}
 
 /* ---------- classifica ---------- */
+const NIENTE=()=>`<p class="tenue">${L("Questa sezione vale solo per le aziende, non per i fondi personali.")}</p>`;
 const min0=s=>LG=="de"?s:s.toLowerCase();
 const vstr=(c,v)=>v==null?L("n.d."):c[0]=="pe"&&v>=999?L("in perdita"):c[0]=="de"&&v>=99?L("patrimonio negativo"):c[4]=="×"?nf(v,c[0]=="pe"?1:2)+"×":["vol","roe"].includes(c[0])?nf(v,1)+"%":perc(v);
-function classifica(){const T=ok().map(t=>({t,v:voti(t.dati)})),uno=T.length<2,cols=[...ORIZ,{k:"tot",nome:"Complessivo",dur:"media dei tre periodi"}];
+function classifica(){if(!soloT().length){$("#verd").innerHTML=NIENTE();return}const T=soloT().map(t=>({t,v:voti(t.dati)})),uno=T.length<2,cols=[...ORIZ,{k:"tot",nome:"Complessivo",dur:"media dei tre periodi"}];
   const mig={};for(const o of cols){const r=T.filter(x=>x.v[o.k]!=null).sort((a,b)=>b.v[o.k]-a.v[o.k]);mig[o.k]=r}
   const forti=(t,o)=>o.cr.filter(c=>pc(c)>0).map(c=>[c,punti(c,t.dati.ind[c[0]])]).filter(x=>x[1]!=null&&x[1]>=55).sort((a,b)=>b[1]*pc(b[0])-a[1]*pc(a[0])).slice(0,2).map(([c])=>`${min0(L(c[1]))} ${vstr(c,t.dati.ind[c[0]])}`).join("; ");
   let h="";
@@ -388,7 +414,7 @@ function pannelloPesi(){const a=modo=="a",P=$("#pesi");P.parentElement.classList
 
 /* ---------- aziende ---------- */
 const aperte=new Set();
-function aziende(){$("#az").innerHTML=ok().map(t=>{const D=t.dati,forse=D.prima&&(D.usa?D.prima<"1980":D.prima<"2004");
+function aziende(){if(!soloT().length){$("#az").innerHTML=NIENTE();return}$("#az").innerHTML=soloT().map(t=>{const D=t.dati,forse=D.prima&&(D.usa?D.prima<"1980":D.prima<"2004");
   return`<div><h3><span class="pt" style="background:${col(t)}"></span> ${esc(D.nome)}</h3><dl><dt data-h="settore">${L("Settore")}</dt><dd data-h="settore">${esc(NOME(D.settore)||L("n.d."))}</dd><dt data-h="industria">${L("Attività")}</dt><dd data-h="industria">${esc(NOME(D.industria)||L("n.d."))}</dd>
   <dt data-h="prima">${L("In borsa dal")}</dt><dd data-h="prima">${D.prima?(x=>forse?L("{0} o prima",x):x)(data(D.prima,{day:"numeric",month:"long",year:"numeric"})):L("n.d.")} <a class="pic" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(D.nome+" IPO "+L("data quotazione in borsa"))}">${L("verifica")}</a></dd>
   <dt data-h="paese">${L("Paese")}</dt><dd data-h="paese">${esc(PAESE(D.paese)||L("n.d."))}</dd><dt data-h="borsa">${L("Borsa")}</dt><dd data-h="borsa">${esc(D.borsa||L("n.d."))}</dd><dt data-h="cap">${L("Valore in borsa")}</dt><dd data-h="cap">${D.capEur?grande(D.capEur)+" €":L("n.d.")}</dd><dt data-h="pe">${L("Prezzo/utili")}</dt><dd data-h="pe">${D.pe?nf(D.pe,1)+"×":L("n.d.")}</dd><dt data-h="dividendo">${L("Dividendo")}</dt><dd data-h="dividendo">${D.dividendo!=null?L("{0}% l'anno",nf(D.dividendo,2)):L("nessuno o n.d.")}</dd>${D.dipendenti?`<dt data-h="dipendenti">${L("Dipendenti")}</dt><dd data-h="dipendenti">${nf(D.dipendenti,0)}</dd>`:""}</dl>
@@ -396,7 +422,7 @@ function aziende(){$("#az").innerHTML=ok().map(t=>{const D=t.dati,forse=D.prima&
 
 /* ---------- bilanci ---------- */
 const annoDi=d=>+d.slice(0,4)-(+d.slice(5,7)<6?1:0);
-function bilanci(){const T=ok();
+function bilanci(){const T=soloT();if(!T.length){$("#tvoce").innerHTML=$("#gvoce").innerHTML=$("#nvoce").textContent=$("#taz").innerHTML="";$("#tabbil").innerHTML=NIENTE();return}
   tabs("#tvoce",[["ricavi","Ricavi"],["utile","Utile netto"],["margine","Margine netto"],["ebitda","EBITDA"],["fcf","Cassa libera"],["debito","Debito"],["patrimonio","Patrimonio netto"],["cassa","Liquidità"],["attivo","Totale attività"],["dividendi","Dividendi"]],voce);
   const val=(D,i)=>{const v=D.bilanci.voci;if(voce=="margine")return v.ricavi[i]>0&&v.utile[i]!=null?v.utile[i]/v.ricavi[i]*100:null;const x=v[voce][i];return x==null||D.fxBilancio==null?null:(voce=="dividendi"?Math.abs(x):x)*D.fxBilancio};
   const S=T.map(t=>({t,m:new Map(t.dati.bilanci.date.map((d,i)=>[annoDi(d),val(t.dati,i)]))}));
@@ -423,7 +449,7 @@ function barre(box,S,anni){const Y=S.flatMap(s=>anni.map(a=>s.m.get(a))).filter(
 
 /* ---------- ricerca ---------- */
 let righe=[],nric=0,timer;
-const riga=(x,i)=>`<div class="res" draggable="true" data-i="${i}"><span class="presa" aria-hidden="true">⋮⋮</span><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc([x.s,x.borsa,NOME(x.campo)].filter(Boolean).join(" · "))}</span></div>${x.cap?`<div class="n pic"><span data-h="cap">${grande(x.cap)} €</span><span data-h="variazione" class="${cls(x.var)}">${perc(x.var)}</span></div>`:""}<button data-i="${i}" aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}">+</button></div>`;
+const riga=(x,i)=>`<div class="res" draggable="true" data-i="${i}"><span class="presa" aria-hidden="true">⋮⋮</span><div><b data-t="${esc(x.nome)}">${esc(x.nome)}</b><span class="pic tenue">${esc([x.s,x.borsa,NOME(x.campo)].filter(Boolean).join(" · "))}</span></div>${x.cap?`<div class="n pic"><span data-h="cap">${grande(x.cap)} €</span><span data-h="variazione" class="${cls(x.var)}">${perc(x.var)}</span></div>`:""}<button data-i="${i}" aria-label="${esc(L("Aggiungi {0} al confronto",x.nome))}">+</button>${stella(x)}</div>`;
 const PASSO=30;
 const mostra=(l,testa="",n=PASSO)=>{righe=l;const R=$("#ris"),r=l.length-n;R.innerHTML=testa+l.slice(0,n).map(riga).join("")+(r>0?`<button data-altre="1">${L("Mostra altre {0}",Math.min(PASSO,r))}</button>`:"");if(r>0)R.lastElementChild.onclick=()=>{const y=$("#pannello").scrollTop;mostra(l,testa,n+PASSO);$("#pannello").scrollTop=y};chips()};
 const caric=m=>{righe=[];$("#ris").innerHTML=`<p class="tenue pic">${m}</p>`};
@@ -504,15 +530,17 @@ $("#esito").onchange=e=>{const i=e.target.dataset.alt;if(i==null||e.target.value
 /* ---------- schermate affiancate ---------- */
 let versione="";$("#info").addEventListener("toggle",e=>{const i=e.target,a=i.parentElement;if(i.open)a.scrollBy({top:i.getBoundingClientRect().top-a.getBoundingClientRect().top-8,behavior:"smooth"})});
 let pagina=0;const Pg=$("#pagine"),vai=n=>Pg.scrollTo({left:n*Pg.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
-function segna(n){pagina=n;$("#app").inert=n==1;$("#mercati").inert=n==0;$("#avanti").hidden=n==1;$("#indietro").hidden=n==0;document.querySelectorAll("#viste button").forEach(b=>b.setAttribute("aria-current",b.dataset.v==n));dispatchEvent(new CustomEvent("pagina",{detail:n}))}
+const SCHERMATE=[["#app","Confronto"],["#mercati","Mercati e notizie"],["#mieif","Preferiti e fondi"]];
+const frecce=()=>{for(const[b,k]of[["#avanti",1],["#indietro",-1]]){const s=SCHERMATE[pagina+k];$(b).hidden=!s;if(s)$(b).setAttribute("aria-label",L(s[1]))}};
+function segna(n){pagina=n;SCHERMATE.forEach(([s],i)=>$(s).inert=i!=n);frecce();document.querySelectorAll("#viste button").forEach(b=>b.setAttribute("aria-current",b.dataset.v==n));dispatchEvent(new CustomEvent("pagina",{detail:n}))}
 Pg.addEventListener("scroll",()=>{const n=Math.round(Pg.scrollLeft/Pg.clientWidth);if(n!=pagina)segna(n)});
-$("#viste").onclick=e=>{const v=e.target.dataset.v;if(v)vai(+v)};$("#avanti").onclick=()=>vai(1);$("#indietro").onclick=()=>vai(0);
+$("#viste").onclick=e=>{const v=e.target.dataset.v;if(v)vai(+v)};$("#avanti").onclick=()=>vai(pagina+1);$("#indietro").onclick=()=>vai(pagina-1);
 
 /* ---------- lingua ---------- */
 /* finestra di benvenuto: riusa i testi di "Informazioni su StkComp", cosi' sono scritti una volta sola */
 for(const e of $("#info").children)if(e.matches("p,h3")&&!e.id&&!e.querySelector("#vers,a,button"))$("#benv-testo").append(e.cloneNode(true));
 $("#benv-l").append(...[...document.querySelectorAll("#lingue [data-l]")].map(b=>b.cloneNode(true)));
-const applica=()=>{statici();if(versione)$("#vers").textContent=L("Versione {0}",versione);$("#lingue p").textContent=L("Scegli la lingua");$("#lang span").textContent=LG.toUpperCase();document.querySelectorAll("#lingue [data-l],#benv-l [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==LG))};
+const applica=()=>{statici();frecce();if(versione)$("#vers").textContent=L("Versione {0}",versione);$("#lingue p").textContent=L("Scegli la lingua");$("#lang span").textContent=LG.toUpperCase();document.querySelectorAll("#lingue [data-l],#benv-l [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==LG))};
 applica();$("#lingue").hidden=mem.get("ct-lingua",null)!=null;
 $("#lang").onclick=()=>{$("#lingue").hidden=!$("#lingue").hidden};
 $("#lingue").onclick=$("#benv-l").onclick=e=>{const b=e.target.closest("button");if(!b)return;const l=b.dataset.l||LG;mem.set("ct-lingua",l);fetch("/api/lingua?l="+l).catch(()=>{});$("#lingue").hidden=true;if(l==LG)return;
@@ -557,7 +585,7 @@ $("#corpo").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   else if(b.dataset.desc){const s=b.dataset.desc;aperte.has(s)?aperte.delete(s):aperte.add(s);aziende()}});
 $("#corpo").addEventListener("input",e=>{const x=e.target,d=x.dataset;if(!d.p)return;const a=modo=="a",v=+x.value,o=a?v:L(LIV[v]);(a?adv:pesi)[d.p]=v;x.nextElementSibling.textContent=o;x.setAttribute("aria-valuetext",o);mem.set(a?"ct-adv":"ct-pesi2",a?adv:pesi);classifica()});
 let largh=innerWidth;addEventListener("resize",()=>{if(innerWidth!=largh&&ok().length){largh=innerWidth;andamento();if(scelte.includes("bilanci"))bilanci()}});
-(async()=>{try{const p=await api("/api/ping");struttura=p.struttura;nomi=p.nomi;versione=p.versione;$("#vers").textContent=L("Versione {0}",versione);controllaAgg();if(p.gestore)document.body.append(Object.assign(document.createElement("script"),{src:"gestore.js"}))}catch(e){$("#corpo").innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+(async()=>{if(document.readyState=="loading")await new Promise(f=>addEventListener("DOMContentLoaded",f,{once:true}));try{const p=await api("/api/ping");struttura=p.struttura;nomi=p.nomi;versione=p.versione;$("#vers").textContent=L("Versione {0}",versione);controllaAgg();if(p.gestore)document.body.append(Object.assign(document.createElement("script"),{src:"gestore.js"}))}catch(e){$("#corpo").innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
   document.querySelectorAll("#voci input").forEach(x=>x.checked=scelte.includes(x.value));pannelloPesi();disegna();for(const x of mem.get("ct-lista",[]))if(x?.s)aggiungi(x)})();
 </script>
-<script src="mercati.js"></script><script src="guida.js"></script></body></html>
+<script src="mercati.js"></script><script src="fondi.js"></script><script src="guida.js"></script></body></html>

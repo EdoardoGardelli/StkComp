@@ -13,14 +13,17 @@ import time
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from urllib.parse import parse_qs, urlparse
 from urllib.request import urlopen
 
 import numpy as np
+import pandas as pd
 import yfinance as yf
 
 import aggiorna
 import foto
+import fondi
 import mercati
 import monete
 import notizie
@@ -572,6 +575,36 @@ def strumento(s):
     return con_cache(("str", s), 240, f)
 
 
+def storia(s, anno):
+    """Chiusure e frazionamenti dal dicembre prima di `anno`: (prezzi per giorno, frazionamenti, valuta). Serve ai fondi."""
+    def f():
+        t = yf.Ticker(s)
+        h = yahoo(lambda: t.history(start=f"{anno - 1}-12-10", interval="1d", auto_adjust=False))
+        if h is None or not len(h) or not len(h["Close"].dropna()):
+            raise Errore("Nessun dato di borsa per {0}.", 404, s)
+        h.index = pd.DatetimeIndex([x.strftime("%Y-%m-%d") for x in h.index])
+        fr = h["Stock Splits"] if "Stock Splits" in h else h["Close"].iloc[:0]
+        try:
+            valuta = (t.history_metadata or {}).get("currency") or ""
+        except Exception:
+            valuta = ""
+        return h["Close"].dropna(), fr[fr > 0], valuta
+    return con_cache(("storia", s, anno), 240, f)
+
+
+def fondo(d):
+    try:
+        tipo, valuta, voci = fondi.leggi(d)
+        anno = min([dt.date.today().year - 5] if tipo == "p" else [v["d"].year for v in voci])
+        nomi = {v["s"] for v in voci}
+        with ThreadPoolExecutor(5) as ex:  # si scaricano insieme; gli errori escono poi, nel calcolo
+            for x in [ex.submit(storia, s, anno) for s in nomi]:
+                x.exception()
+        return fondi.calcola(d, lambda s: storia(s, anno))
+    except fondi.FondoErrore as e:
+        raise Errore(e.args[0], 400, *e.args[1:])
+
+
 def del_giorno(lista):
     def f():
         r = yahoo(lambda: yf.screen(mercati.LISTE[lista], count=8))
@@ -588,7 +621,7 @@ def ultime_notizie(lingue):
         return {**notizie.raccogli(lingue, prendi, ex.map), "ora": dt.datetime.now().strftime("%H:%M")}
 
 
-STATICI = {"/LICENSE.txt": "text/plain", "/LICENZE_TERZI.txt": "text/plain", "/lingue.js": "text/javascript", "/mercati.js": "text/javascript", "/guida.js": "text/javascript", "/trad/translator.js": "text/javascript",
+STATICI = {"/LICENSE.txt": "text/plain", "/LICENZE_TERZI.txt": "text/plain", "/lingue.js": "text/javascript", "/mercati.js": "text/javascript", "/guida.js": "text/javascript", "/fondi.js": "text/javascript", "/trad/translator.js": "text/javascript",
            "/trad/translator-worker.js": "text/javascript", "/trad/bergamot-translator-worker.js": "text/javascript",
            "/trad/bergamot-translator-worker.wasm": "application/wasm"}
 
@@ -617,6 +650,13 @@ def carica_gestore():
 gestore = carica_gestore()
 
 
+class Servizio(ThreadingHTTPServer):
+    """Il server di Python all'avvio chiede alla rete il nome del computer: qui non serve, e su Mac fa comparire una richiesta di accesso alla rete locale."""
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 class Gestore(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -643,6 +683,8 @@ class Gestore(BaseHTTPRequestHandler):
             if self.path == "/api/iscrivi" and 0 < n <= 2000:
                 d = json.loads(self.rfile.read(n))
                 return self.rispondi(200, aggiorna.iscrivi(d.get("iscritto") is not False, str(d.get("testo") or ""), d.get("gmail") is True))
+            if self.path == "/api/fondo" and 0 < n <= 20_000:
+                return self.rispondi(200, fondo(json.loads(self.rfile.read(n))))
             if gestore and self.path.startswith("/api/gestore/") and 0 < n <= 100_000:
                 return self.rispondi(200, gestore.gestisci(self.path[13:], json.loads(self.rfile.read(n))))
             if self.path != "/api/foto" or not 0 < n <= 25_000_000:
@@ -654,8 +696,9 @@ class Gestore(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionError):
             pass
         except Exception as e:
-            print("Errore foto:", type(e).__name__, e, file=sys.stderr)
-            self.rispondi(500, {"errore": "Errore nella lettura della foto.", "k": "Errore nella lettura della foto."})
+            print("Errore:", self.path, type(e).__name__, e, file=sys.stderr)
+            m = "Errore nella lettura della foto." if self.path == "/api/foto" else "Errore interno."
+            self.rispondi(500, {"errore": m, "k": m})
 
     def do_GET(self):
         # Solo questo computer: rifiuta richieste arrivate con un altro nome host.
@@ -754,7 +797,7 @@ def leggi_foto(dati):
 def main():
     url = f"http://127.0.0.1:{PORTA}/"
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", PORTA), Gestore) if not gia_attivo(url) else None
+        srv = Servizio(("127.0.0.1", PORTA), Gestore) if not gia_attivo(url) else None
     except OSError as e:
         sys.exit(f"Impossibile usare la porta {PORTA}: {e}")
     if srv is None:

@@ -39,6 +39,7 @@ try:
 except r.HTTPError as e:
     t = e.read().decode(); print("foto:", t[:300]); assert "non funziona" not in t
 P
+python distribuzione/fondi_veri.py
 sleep 6; screencapture -x fuori/schermata.png || echo "niente schermata"
 # Legge il testo della schermata: se la finestra fosse vuota o bloccata non ci sarebbe.
 if [ -f fuori/schermata.png ]; then python - <<'P'
