@@ -36,6 +36,6 @@ def prepara():
     def richiesta(self, method, url, *a, **k):
         siti = dict.fromkeys((urlsplit(str(url)).hostname or "", *SITI))
         voci = [v for v in (indirizzi(s) for s in siti if s) if v]
-        k["curl_options"] = {**(k.get("curl_options") or {}), CurlOpt.RESOLVE: voci}
+        self.curl_options = {**(self.curl_options or {}), CurlOpt.RESOLVE: voci}
         return originale(self, method, url, *a, **k)
     Session.request = richiesta
